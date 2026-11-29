@@ -74,5 +74,7 @@ window.ARCADE_GAMES = [
     prompt: "D:\\vs-projects\\imgur-to-game-2\\.github\\copilot-instructions.md\nI expect something absolutely awesome.  But I'm tired of svg, do pixelart\n\n[attached image: ink-and-wash cartoon captioned \"GET IN LOSER WE'RE GOING HEXING\" of three witches in pointed hats riding in a black convertible with a COVEN license plate and spiral hubcaps: a redhead in the back, a blonde driver in cat-eye sunglasses, and a curly brunette passenger, signed ALEF]"
   }
 ];
+  { title: "Gold Rush Slots", genre: "SLOT MACHINE", entry: "games/gold-rush-slots/index.html", model: "Claude (via Cline, VS Code)", prompt: "create a new game from this image: [image of a slot machine with gold coins, bells, and large jackpot displays]" },
+
 
 
