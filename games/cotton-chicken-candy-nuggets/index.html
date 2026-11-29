@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Cotton Chicken Candy Nuggets</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas" aria-label="Cotton Chicken Candy Nuggets Arcade Beat-Em-Up"></canvas>
+
+    <!-- In-Game Arcade HUD Overlay -->
+    <div id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-left">
+        <div class="hero-badge" id="hud-hero-badge">
+          <div class="hero-icon" id="hud-hero-icon"></div>
+          <div class="hero-stats">
+            <div class="hero-name-row">
+              <span class="hero-name" id="hud-hero-name">CRISPY-O</span>
+              <span class="hero-lives" id="hud-lives">♥ ♥ ♥</span>
+            </div>
+            <div class="bar-wrap hp-wrap" title="Health">
+              <div class="bar-fill hp-fill" id="hud-hp-fill"></div>
+              <span class="bar-label" id="hud-hp-text">100 / 100</span>
+            </div>
+            <div class="bar-wrap sugar-wrap" title="Sugar Rush Special">
+              <div class="bar-fill sugar-fill" id="hud-sugar-fill"></div>
+              <span class="bar-label" id="hud-sugar-text">SUGAR RUSH</span>
+            </div>
+          </div>
+        </div>
+        <div class="squad-strip" id="squad-strip" title="Press 1-4 to tag in another Nugget">
+          <button class="squad-btn" data-hero="0" type="button"><span class="dot blue"></span>1</button>
+          <button class="squad-btn" data-hero="1" type="button"><span class="dot red"></span>2</button>
+          <button class="squad-btn" data-hero="2" type="button"><span class="dot orange"></span>3</button>
+          <button class="squad-btn" data-hero="3" type="button"><span class="dot purple"></span>4</button>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="stage-pill" id="hud-stage">STAGE 1 · CONCESSION STRIP</div>
+        <div class="combo-badge hidden" id="hud-combo">
+          <span class="combo-count" id="hud-combo-count">5</span>
+          <span class="combo-label">HIT CRUNCH!</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="score-block">
+          <div class="score-row"><span class="score-tag">SCORE</span><span id="hud-score">000000</span></div>
+          <div class="score-row hi"><span class="score-tag">HI</span><span id="hud-hiscore">000000</span></div>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-mute" class="icon-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+          <button id="btn-pause" class="icon-btn" type="button" title="Pause (P / Esc)" aria-label="Pause">⏸</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boss Health Bar Overlay -->
+    <div id="boss-hud" class="boss-hud hidden">
+      <div class="boss-title">⚡ THE GRATER · MASTER OF THE DEEP FRYER ⚡</div>
+      <div class="boss-bar-wrap">
+        <div class="boss-bar-fill" id="boss-hp-fill"></div>
+      </div>
+    </div>
+
+    <!-- Classic Arcade GO! Arrow -->
+    <div id="go-arrow" class="go-arrow hidden" aria-live="polite">
+      <div class="go-text">GO!</div>
+      <div class="go-chevron">▶▶</div>
+    </div>
+
+    <!-- Arcade Attract Screen Overlay -->
+    <div id="attract-overlay" class="overlay attract-overlay">
+      <div class="attract-top-bar">
+        <span class="arcade-credit">1UP · HI-SCORE <strong id="attract-hiscore">000000</strong></span>
+        <span class="arcade-credit">FREE PLAY · 4 NUGGETS READY</span>
+      </div>
+
+      <div class="attract-center">
+        <div class="logo-lockup">
+          <div class="logo-kicker">HEROES IN A CRISPY SHELL!</div>
+          <h1 class="game-logo">
+            <span class="logo-line line-1">COTTON CHICKEN</span>
+            <span class="logo-line line-2">CANDY NUGGETS</span>
+          </h1>
+          <div class="logo-tagline">CARNIVAL BRAWL · ARCADE EDITION</div>
+        </div>
+
+        <div class="char-select" id="char-select" role="radiogroup" aria-label="Choose your Nugget Hero">
+          <button class="char-card selected" data-hero="0" type="button">
+            <span class="bandana-bar blue"></span>
+            <span class="char-name">CRISPY-O</span>
+            <span class="char-weapon">Drumstick Katanas</span>
+            <span class="char-stat">Balanced · Leader</span>
+          </button>
+          <button class="char-card" data-hero="1" type="button">
+            <span class="bandana-bar red"></span>
+            <span class="char-name">SPICY-R</span>
+            <span class="char-weapon">Hot-Sauce Sais</span>
+            <span class="char-stat">High Crit · Fierce</span>
+          </button>
+          <button class="char-card" data-hero="2" type="button">
+            <span class="bandana-bar orange"></span>
+            <span class="char-name">CANDY-M</span>
+            <span class="char-weapon">Floss Nunchucks</span>
+            <span class="char-stat">Fastest · Wide Spin</span>
+          </button>
+          <button class="char-card" data-hero="3" type="button">
+            <span class="bandana-bar purple"></span>
+            <span class="char-name">NUGGY-D</span>
+            <span class="char-weapon">Fryer-Tongs Bo</span>
+            <span class="char-stat">Long Reach · Heavy</span>
+          </button>
+        </div>
+
+        <button id="btn-start" class="start-btn" type="button">
+          <span class="blink">PRESS START · INSERT COIN</span>
+        </button>
+
+        <div class="controls-strip">
+          <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+          <span><kbd>J</kbd> / <kbd>Z</kbd> Attack Combo</span>
+          <span><kbd>Space</kbd> / <kbd>K</kbd> Jump &amp; Air Kick</span>
+          <span><kbd>L</kbd> / <kbd>X</kbd> Sugar Rush Spin</span>
+          <span><kbd>1-4</kbd> Tag Nugget</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" class="overlay modal-overlay hidden">
+      <div class="modal-card">
+        <h2 class="modal-title">PAUSED</h2>
+        <p class="modal-sub">Take a dip in the honey mustard.</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="arcade-btn primary" type="button">RESUME</button>
+          <button id="btn-restart-pause" class="arcade-btn" type="button">RESTART</button>
+          <button id="btn-title-pause" class="arcade-btn" type="button">ATTRACT SCREEN</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over / Victory Overlay -->
+    <div id="end-overlay" class="overlay modal-overlay hidden">
+      <div class="modal-card">
+        <div class="end-kicker" id="end-kicker">CARNIVAL SAVED!</div>
+        <h2 class="modal-title" id="end-title">NUGGET POWER!</h2>
+        <p class="modal-sub" id="end-sub">The Grater has been battered and fried!</p>
+        <div class="end-stats">
+          <div class="stat-box"><span>SCORE</span><strong id="end-score">0</strong></div>
+          <div class="stat-box"><span>MAX COMBO</span><strong id="end-combo">0</strong></div>
+          <div class="stat-box"><span>KO'S</span><strong id="end-kos">0</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-play-again" class="arcade-btn primary" type="button">PLAY AGAIN</button>
+          <button id="btn-back-title" class="arcade-btn" type="button">CHARACTER SELECT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Touch Controls (visible on coarse pointers / small screens during play) -->
+    <div id="touch-controls" class="touch-controls hidden" aria-hidden="true">
+      <div class="touch-dpad">
+        <button class="t-btn t-up" data-key="ArrowUp" type="button">▲</button>
+        <button class="t-btn t-left" data-key="ArrowLeft" type="button">◀</button>
+        <button class="t-btn t-down" data-key="ArrowDown" type="button">▼</button>
+        <button class="t-btn t-right" data-key="ArrowRight" type="button">▶</button>
+      </div>
+      <div class="touch-actions">
+        <button class="t-btn t-act atk" data-key="KeyJ" type="button">ATK</button>
+        <button class="t-btn t-act jmp" data-key="Space" type="button">JMP</button>
+        <button class="t-btn t-act spc" data-key="KeyL" type="button">SPIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="sprites.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

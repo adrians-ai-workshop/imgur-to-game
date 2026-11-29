@@ -72,9 +72,16 @@ window.ARCADE_GAMES = [
     entry: "games/get-in-loser/index.html",
     model: "Claude Fable 5.1 (GitHub Copilot)",
     prompt: "D:\\vs-projects\\imgur-to-game-2\\.github\\copilot-instructions.md\nI expect something absolutely awesome.  But I'm tired of svg, do pixelart\n\n[attached image: ink-and-wash cartoon captioned \"GET IN LOSER WE'RE GOING HEXING\" of three witches in pointed hats riding in a black convertible with a COVEN license plate and spiral hubcaps: a redhead in the back, a blonde driver in cat-eye sunglasses, and a curly brunette passenger, signed ALEF]"
+  },
+  { title: "Gold Rush Slots", genre: "SLOT MACHINE", entry: "games/gold-rush-slots/index.html", model: "Claude (via Cline, VS Code)", prompt: "create a new game from this image: [image of a slot machine with gold coins, bells, and large jackpot displays]" },
+  {
+    title: "Cotton Chicken Candy Nuggets",
+    genre: "ARCADE BEAT-'EM-UP",
+    entry: "games/cotton-chicken-candy-nuggets/index.html",
+    model: "GitHub Copilot (Copilot SDK; exact model identifier not exposed)",
+    prompt: "okay, here's an image: [attached image: tweet by Jon \"Jon Baker\" Baker (@JonBaker) saying \"I'm stuck singing 'Cotton chicken candy nuggets' to the teenage mutant ninja turtles theme please send help\" above a photo of a carnival concession stand with a large white sign reading \"COTTON CHICKEN CANDY NUGGETS\" in red serif letters]\nThis is the instruction: C:\\vsc\\test-area\\imgur-to-game\\.github\\copilot-instructions.md\nAdditional instruction: make it like TNMT but with cotton chicken candy nuggets as the lead characters"
   }
 ];
-  { title: "Gold Rush Slots", genre: "SLOT MACHINE", entry: "games/gold-rush-slots/index.html", model: "Claude (via Cline, VS Code)", prompt: "create a new game from this image: [image of a slot machine with gold coins, bells, and large jackpot displays]" },
 
 
 
