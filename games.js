@@ -80,6 +80,10 @@ window.ARCADE_GAMES = [
     entry: "games/cotton-chicken-candy-nuggets/index.html",
     model: "GitHub Copilot (Copilot SDK; exact model identifier not exposed)",
     prompt: "okay, here's an image: [attached image: tweet by Jon \"Jon Baker\" Baker (@JonBaker) saying \"I'm stuck singing 'Cotton chicken candy nuggets' to the teenage mutant ninja turtles theme please send help\" above a photo of a carnival concession stand with a large white sign reading \"COTTON CHICKEN CANDY NUGGETS\" in red serif letters]\nThis is the instruction: C:\\vsc\\test-area\\imgur-to-game\\.github\\copilot-instructions.md\nAdditional instruction: make it like TNMT but with cotton chicken candy nuggets as the lead characters"
+  },
+  { title: "Knit Thy Armor", genre: "MEDIEVAL KNITTING QUEST", entry: "games/knit-thy-armor/index.html",
+    model: "Claude (via Cline, VS Code)",
+    prompt: "Maker a game\nThe quest: collect the components to knit your crusader armor and conquer the dragon [attached image: a woman in a library wearing a grey knitted tunic, captioned 'Had the audacity to deviate from my usual black clothing and wear a grey knitted tunic and just got asked how the Crusades went.']"
   }
 ];
 

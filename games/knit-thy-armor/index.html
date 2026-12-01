@@ -1,0 +1,98 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Knit Thy Armor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas" aria-label="Knit Thy Armor"></canvas>
+    <div id="attract-overlay" class="overlay attract-overlay">
+      <div class="attract-bg-pattern" aria-hidden="true"></div>
+      <div class="attract-center">
+        <div class="logo-lockup">
+          <div class="logo-kicker">A MEDIEVAL KNITTING QUEST</div>
+          <h1 class="game-logo"><span class="logo-line line-1">KNIT THY</span><span class="logo-line line-2">ARMOR</span></h1>
+          <p class="logo-subtitle">Collect the yarn. Knit the crusader set. Slay the dragon.</p>
+        </div>
+        <canvas id="attract-knight" width="200" height="200" class="attract-knight-canvas" aria-hidden="true"></canvas>
+        <button id="btn-start" class="start-btn" type="button"><span class="blink">PRESS START</span></button>
+        <div class="controls-strip">
+          <span><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</span>
+          <span><kbd>E</kbd> Interact / Knit</span>
+          <span><kbd>P</kbd> / <kbd>Esc</kbd> Pause</span>
+        </div>
+        <div class="quest-brief">
+          <h3>YOUR QUEST:</h3>
+          <p>Collect colored yarn spools scattered across the realm. Visit the Royal Loom to knit each piece of your crusader armor: Helmet, Chestplate, Gauntlets, and Shield. Once complete, face the dragon in its lair!</p>
+        </div>
+      </div>
+    </div>
+    <div id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-top-bar">
+        <div class="hud-left"><div class="player-info"><span class="player-name">KNIGHT</span><div class="hp-bar-wrap"><div class="hp-bar-fill" id="hud-hp-fill"></div><span class="hp-bar-text" id="hud-hp-text">50 / 50</span></div></div></div>
+        <div class="hud-center"><div class="area-name" id="hud-area">VILLAGE SQUARE</div></div>
+        <div class="hud-right"><div class="score-display"><span class="score-label">SCORE</span><span id="hud-score">000000</span></div></div>
+      </div>
+      <div class="yarn-inventory" id="hud-yarn-inv">
+        <span class="yarn-swatch yarn-green"></span><span class="yarn-count" id="yarn-green">0</span>
+        <span class="yarn-swatch yarn-silver"></span><span class="yarn-count" id="yarn-silver">0</span>
+        <span class="yarn-swatch yarn-blue"></span><span class="yarn-count" id="yarn-blue">0</span>
+        <span class="yarn-swatch yarn-red"></span><span class="yarn-count" id="yarn-red">0</span>
+      </div>
+      <div class="armor-status" id="hud-armor">
+        <div class="armor-piece" id="armor-helmet"><span class="armor-icon">&#x1F496;</span><span class="armor-label">HELMET</span><div class="armor-progress"><div class="armor-fill" id="armor-helmet-fill"></div></div></div>
+        <div class="armor-piece" id="armor-chestplate"><span class="armor-icon">&#x1F6E5;</span><span class="armor-label">CHEST</span><div class="armor-progress"><div class="armor-fill" id="armor-chestplate-fill"></div></div></div>
+        <div class="armor-piece" id="armor-gauntlets"><span class="armor-icon">&#x1F9A4;</span><span class="armor-label">GAUNT</span><div class="armor-progress"><div class="armor-fill" id="armor-gauntlets-fill"></div></div></div>
+        <div class="armor-piece" id="armor-shield"><span class="armor-icon">&#x1F6E1;</span><span class="armor-label">SHIELD</span><div class="armor-progress"><div class="armor-fill" id="armor-shield-fill"></div></div></div>
+      </div>
+      <div class="interact-prompt hidden" id="interact-prompt">Press <kbd>E</kbd> to interact</div>
+    </div>
+    <div id="knit-overlay" class="overlay modal-overlay hidden">
+      <div class="modal-card knit-station">
+        <h2 class="modal-title">THE ROYAL LOOM</h2>
+        <p class="modal-sub">Place yarn into the loom to craft armor pieces.</p>
+        <div class="knit-choices" id="knit-choices">
+          <button class="knit-btn" data-piece="helmet" type="button"><span class="knit-icon">&#x1F496;</span><span class="knit-name">Helmet</span><span class="knit-cost">3 Green Yarn</span></button>
+          <button class="knit-btn" data-piece="chestplate" type="button"><span class="knit-icon">&#x2694;</span><span class="knit-name">Chestplate</span><span class="knit-cost">3 Silver Yarn</span></button>
+          <button class="knit-btn" data-piece="gauntlets" type="button"><span class="knit-icon">&#x1F9A4;</span><span class="knit-name">Gauntlets</span><span class="knit-cost">3 Blue Yarn</span></button>
+          <button class="knit-btn" data-piece="shield" type="button"><span class="knit-icon">&#x1F6E1;</span><span class="knit-name">Shield</span><span class="knit-cost">3 Red Yarn</span></button>
+        </div>
+        <button id="btn-close-knit" class="arcade-btn" type="button">LEAVE LOOM</button>
+      </div>
+    </div>
+    <div id="dragon-overlay" class="overlay modal-overlay hidden">
+      <canvas id="dragon-canvas" width="600" height="400" aria-label="Dragon boss battle"></canvas>
+      <div class="boss-hud-inner">
+        <div class="boss-name">THE GREAT DRAGON</div>
+        <div class="boss-bar-wrap"><div class="boss-bar-fill" id="boss-hp-fill"></div></div>
+        <div class="boss-hp-text" id="boss-hp-text">200 / 200</div>
+      </div>
+    </div>
+    <div id="pause-overlay" class="overlay modal-overlay hidden">
+      <div class="modal-card"><h2 class="modal-title">PAUSED</h2><p class="modal-sub">The loom awaits...</p>
+        <div class="modal-actions"><button id="btn-resume" class="arcade-btn primary" type="button">RESUME</button><button id="btn-restart" class="arcade-btn" type="button">NEW QUEST</button></div>
+      </div>
+    </div>
+    <div id="end-overlay" class="overlay modal-overlay hidden">
+      <div class="modal-card"><h2 class="modal-title" id="end-title">DEFEATED</h2><p class="modal-sub" id="end-sub">The dragon\'s flames have consumed you...</p>
+        <div class="end-stats"><div class="stat-box"><span>SCORE</span><strong id="end-score">0</strong></div><div class="stat-box"><span>ARMOR PIECES</span><strong id="end-armor">0</strong>/4</div></div>
+        <div class="modal-actions"><button id="btn-retry" class="arcade-btn primary" type="button">TRY AGAIN</button><button id="btn-title" class="arcade-btn" type="button">TITLE SCREEN</button></div>
+      </div>
+    </div>
+    <div id="victory-overlay" class="overlay modal-overlay hidden">
+      <div class="modal-card victory-card"><h2 class="modal-title victory-title">VICTORY!</h2><p class="modal-sub">The dragon is slain! Your knitted crusader armor shines with glory!</p>
+        <div class="end-stats"><div class="stat-box"><span>FINAL SCORE</span><strong id="victory-score">0</strong></div><div class="stat-box"><span>ARMOR COMPLETE</span><strong>4/4</strong></div></div>
+        <div class="modal-actions"><button id="btn-play-again" class="arcade-btn primary" type="button">NEW QUEST</button><button id="btn-victory-title" class="arcade-btn" type="button">TITLE SCREEN</button></div>
+      </div>
+    </div>
+    <div id="zone-overlay" class="overlay zone-transition hidden"><h2 id="zone-name"></h2></div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
