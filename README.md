@@ -43,6 +43,8 @@ To run a single game directly, open its page, e.g. `games/resistance-is-tidy/ind
 | I Can't Prove It (pumpkin-stand shoplifting stealth, endless shifts) | `games/cant-prove-it/` |
 | Pumpkin Cup (bra-sized pumpkin heist, side-view runner) | `games/pumpkin-cup/` |
 | Rift Runners (alien hoverbike racing, 3 laps, 8 riders) | `games/rift-runners/` |
+| The Hollow Deep (3D dungeon quest, 5 floors, 5 wardens, great hoards) | `games/hollow-deep/` |
+| Zero Days (arcade dodger, keep the streak alive) | `games/zero-days/` |
 
 Resistance Is Tidy controls: WASD to move, mouse to aim, Space or click to assimilate, Q or right-click to scan, Esc to pause, M to mute, F for fullscreen. Each game shows its own controls on its start screen.
 
@@ -64,6 +66,14 @@ sixth chamber is empty), Shift dashes — a dash dodges. The sixth bullet of eve
 off the crust and can walk into whoever was hiding behind your first target; banks chain for double and quadruple
 points. Survive 12 duels, then the Grim Arguer; getting hit costs one of five strips of hide, which you get back a
 strip at a time between duels. Esc/P pause, M mute, T restart from the pause panel.
+
+The Hollow Deep (an original five-floor first-person 3D dungeon quest, with dynamic torch lighting,
+procedurally built stone halls, patrolling monsters, a sealed Warden sanctum and a great boss hoard on
+every floor): WASD moves, mouse looks, left click swings, hold right mouse or Shift to guard, Space
+dodges, E uses keys / gates / treasure, F drinks a crimson vial, Esc/P pauses, and M mutes. Touch
+controls appear on mobile. Each floor has a Warden Key, a sealed boss arena, a multi-phase warden, and
+an impossible treasure chest. Relics, gold, XP and levels carry between floors; the fifth floor ends
+with the Hollow King and the final hoard.
 
 The menu lists each game's original prompt and the model that made it in an "Origin" dropdown.
 

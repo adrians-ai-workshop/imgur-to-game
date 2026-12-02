@@ -84,6 +84,18 @@ window.ARCADE_GAMES = [
   { title: "Knit Thy Armor", genre: "MEDIEVAL KNITTING QUEST", entry: "games/knit-thy-armor/index.html",
     model: "Claude (via Cline, VS Code)",
     prompt: "Maker a game\nThe quest: collect the components to knit your crusader armor and conquer the dragon [attached image: a woman in a library wearing a grey knitted tunic, captioned 'Had the audacity to deviate from my usual black clothing and wear a grey knitted tunic and just got asked how the Crusades went.']"
+    },
+    {
+      title: "The Hollow Deep",
+      genre: "3D DUNGEON QUEST",
+      entry: "games/hollow-deep/index.html",
+      model: "Ergo (Amazon)",
+      prompt: "Since you don't have vision I'm going to have to describe a game for you to create.  I want a 3-D dungeon quest game.  Lighting effects, and simple monsters to conquer.  Boss monster and big treasure at the end of a level. Minimum 5 levels."
+      },
+      {
+      title: "Zero Days",
+      genre: "ARCADE DODGER",
+      entry: "games/zero-days/index.html"
   }
 ];
 

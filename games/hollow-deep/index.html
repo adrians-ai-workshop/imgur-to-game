@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#090b10">
+    <title>The Hollow Deep — 3D Dungeon Quest</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main id="game-shell">
+      <canvas id="game-canvas" aria-label="The Hollow Deep first-person 3D dungeon"></canvas>
+      <div class="vignette" aria-hidden="true"></div>
+      <div id="damage-flash" aria-hidden="true"></div>
+      <div id="gold-flash" aria-hidden="true"></div>
+
+      <section id="attract-screen" class="screen attract-screen" aria-labelledby="game-title">
+        <div class="attract-shade"></div>
+        <div class="attract-content">
+          <p class="eyebrow">AN ORIGINAL 3D DUNGEON QUEST</p>
+          <h1 id="game-title">THE HOLLOW<br><span>DEEP</span></h1>
+          <p class="tagline">Five floors. Five wardens. One impossible hoard.</p>
+          <button id="start-button" class="primary-button" type="button">DESCEND INTO THE DARK</button>
+          <p class="start-hint">Click to enter · Headphones recommended</p>
+          <div class="attract-stats" aria-label="Saved progress">
+            <span>DEEPEST <strong id="deepest-floor">01</strong></span>
+            <span>BEST HOARD <strong id="best-score">0</strong></span>
+            <span>VICTORIES <strong id="victory-count">0</strong></span>
+          </div>
+        </div>
+        <div class="controls-strip" aria-label="Controls">
+          <span><kbd>WASD</kbd> MOVE</span>
+          <span><kbd>MOUSE</kbd> LOOK</span>
+          <span><kbd>CLICK</kbd> STRIKE</span>
+          <span><kbd>RMB</kbd> GUARD</span>
+          <span><kbd>SPACE</kbd> DODGE</span>
+          <span><kbd>E</kbd> USE</span>
+          <span><kbd>F</kbd> POTION</span>
+          <span><kbd>M</kbd> MUTE</span>
+        </div>
+      </section>
+
+      <section id="hud" class="hud" hidden aria-label="Game status">
+        <div class="hud-top">
+          <div class="floor-plaque">
+            <span id="floor-number">FLOOR I</span>
+            <strong id="floor-name">The Drowned Gate</strong>
+          </div>
+          <div id="objective" class="objective">Find the warden's sanctum</div>
+          <div class="score-plaque">
+            <span>HOARD <strong id="gold">0</strong></span>
+            <span>SCORE <strong id="score">0</strong></span>
+          </div>
+        </div>
+
+        <div id="boss-health" class="boss-health" hidden>
+          <div class="boss-label"><span id="boss-name">WARDEN</span><span id="boss-title">Keeper of the Deep</span></div>
+          <div class="boss-track"><div id="boss-health-fill"></div></div>
+        </div>
+
+        <div id="crosshair" class="crosshair" aria-hidden="true"><span></span><span></span><i></i></div>
+        <div id="interact-prompt" class="interact-prompt" hidden><kbd>E</kbd><span>Interact</span></div>
+        <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+        <div class="hud-bottom">
+          <div class="player-vitals">
+            <div class="level-badge"><span>LV</span><strong id="player-level">1</strong></div>
+            <div class="bars">
+              <div class="bar-line"><span>VIGOR</span><strong id="health-text">100 / 100</strong></div>
+              <div class="bar health-bar"><div id="health-fill"></div></div>
+              <div class="bar stamina-bar"><div id="stamina-fill"></div></div>
+              <div class="bar xp-bar"><div id="xp-fill"></div></div>
+            </div>
+          </div>
+          <div class="inventory">
+            <div class="inventory-item"><kbd>F</kbd><span class="potion-icon">◆</span><strong id="potion-count">2</strong></div>
+            <div class="inventory-item relic-item"><span>✦</span><strong id="relic-count">0 / 5</strong></div>
+          </div>
+          <canvas id="minimap" width="192" height="192" aria-label="Explored dungeon map"></canvas>
+        </div>
+      </section>
+
+      <section id="pause-screen" class="screen modal-screen" hidden aria-labelledby="pause-title">
+        <div class="modal-panel">
+          <p class="eyebrow">THE DARK WAITS</p>
+          <h2 id="pause-title">PAUSED</h2>
+          <p id="pause-floor">Floor I · The Drowned Gate</p>
+          <button id="resume-button" class="primary-button" type="button">RETURN TO THE HUNT</button>
+          <button id="restart-floor-button" class="secondary-button" type="button">RESTART THIS FLOOR</button>
+          <button id="quit-button" class="text-button" type="button">ABANDON RUN</button>
+          <p class="modal-hint">Esc resumes · M toggles sound</p>
+        </div>
+      </section>
+
+      <section id="floor-screen" class="screen modal-screen" hidden aria-labelledby="floor-clear-title">
+        <div class="modal-panel floor-panel">
+          <p class="eyebrow">THE WARDEN HAS FALLEN</p>
+          <h2 id="floor-clear-title">FLOOR I CONQUERED</h2>
+          <div class="relic-burst">✦</div>
+          <p id="relic-name">The Tideglass Sigil is yours.</p>
+          <div id="floor-stats" class="result-stats"></div>
+          <button id="descend-button" class="primary-button" type="button">DESCEND DEEPER</button>
+        </div>
+      </section>
+
+      <section id="death-screen" class="screen modal-screen death-screen" hidden aria-labelledby="death-title">
+        <div class="modal-panel">
+          <p class="eyebrow">YOUR LANTERN GOES OUT</p>
+          <h2 id="death-title">CLAIMED BY THE DEEP</h2>
+          <p id="death-message">The dungeon keeps another name.</p>
+          <div id="death-stats" class="result-stats"></div>
+          <button id="retry-button" class="primary-button" type="button">RISE AT THE FLOOR GATE</button>
+          <button id="death-quit-button" class="text-button" type="button">RETURN TO TITLE</button>
+        </div>
+      </section>
+
+      <section id="victory-screen" class="screen modal-screen victory-screen" hidden aria-labelledby="victory-title">
+        <div class="victory-rays" aria-hidden="true"></div>
+        <div class="modal-panel victory-panel">
+          <p class="eyebrow">THE HOLLOW CROWN IS BROKEN</p>
+          <h2 id="victory-title">LORD OF THE HOARD</h2>
+          <div class="relic-burst victory-crown">♛</div>
+          <p>Dawn reaches the lowest stair. You carry the impossible treasure home.</p>
+          <div id="victory-stats" class="result-stats"></div>
+          <button id="new-run-button" class="primary-button" type="button">BRAVE THE DEEP AGAIN</button>
+          <button id="victory-quit-button" class="text-button" type="button">RETURN TO TITLE</button>
+        </div>
+      </section>
+
+      <div id="touch-controls" hidden aria-label="Touch controls">
+        <div id="move-stick" class="move-stick"><div id="stick-knob"></div></div>
+        <div class="touch-actions">
+          <button data-touch="potion" type="button">◆</button>
+          <button data-touch="dodge" type="button">DODGE</button>
+          <button data-touch="guard" type="button">GUARD</button>
+          <button data-touch="attack" class="attack-button" type="button">STRIKE</button>
+          <button data-touch="use" class="use-button" type="button">USE</button>
+        </div>
+      </div>
+      <div id="rotate-hint" hidden>Landscape gives you more room to fight.</div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="game.js"></script>
+        <script src="combat.js"></script>
+        <script src="main.js"></script>

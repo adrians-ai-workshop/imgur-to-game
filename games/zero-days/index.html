@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f59e0b">
+    <title>Zero Days | Arcade</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="screen-wash"></div>
+    
+    <header class="hud-header">
+      <div class="header-left">
+        <h1 class="game-title">ZERO DAYS</h1>
+        <span class="subtitle">Since My Last Nonsense</span>
+      </div>
+      <div class="header-right">
+        <div class="counter-box">
+          <span class="counter-label">ZERO DAYS</span>
+          <span class="counter-value" id="day-counter">0.00</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="game-container">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Attract Screen -->
+      <div class="attract-screen" id="attract-screen">
+        <div class="attract-content">
+          <h2 class="attract-title">ZERO DAYS</h2>
+          <p class="attract-subtitle">Since My Last Nonsense</p>
+          <div class="attract-dot"></div>
+          <p class="attract-caption">Run. Survive. Keep the streak alive.</p>
+          <button class="attract-start" id="start-btn">INSERT COIN / START</button>
+          <p class="attract-controls">← → to move</p>
+        </div>
+      </div>
+
+      <!-- Game Over Screen -->
+      <div class="game-over-screen" id="gameover-screen" hidden>
+        <h2 class="gameover-title">STREAK BUSTED!</h2>
+        <p class="gameover-days">You made it <span id="final-days">0</span> days since your last nonsense</p>
+        <p class="gameover-msg">Time to start making nonsense again.</p>
+        <button class="gameover-restart" id="restart-btn">TRY AGAIN</button>
+      </div>
+    </main>
+
+    <script src="game.js"></script>
+  </body>
+</html>
