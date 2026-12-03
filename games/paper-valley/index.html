@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d94b3d">
+  <title>Paper Valley — A Sunset Courier Run</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Paper Valley game canvas"></canvas>
+
+  <div id="hud" class="hud" hidden>
+    <div class="hud-left">
+      <div class="stat">
+        <span class="stat-label">SCORE</span>
+        <span class="stat-value" id="hud-score">0</span>
+      </div>
+      <div class="stat hearts" id="hud-hearts" aria-label="Lives"></div>
+    </div>
+    <div class="hud-center">
+      <span class="hud-level" id="level-tag">FOLD 1 / 5</span>
+      <span class="hud-name" id="level-name">FIRST FOLD</span>
+    </div>
+    <div class="hud-right">
+      <div class="stat">
+        <span class="stat-label">TIME</span>
+        <span class="stat-value" id="hud-time">85</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">BEAMS</span>
+        <span class="stat-value" id="hud-ammo">0</span>
+      </div>
+      <button class="icon-btn" id="mute-button" type="button" aria-label="Toggle sound">SOUND</button>
+      <button class="icon-btn" id="pause-button" type="button" aria-label="Pause game">PAUSE</button>
+    </div>
+    <div class="combo" id="hud-combo" hidden>COMBO ×2</div>
+  </div>
+
+  <div id="attract" class="overlay attract">
+    <div class="attract-card">
+      <p class="kicker">A PAPER-CUT PLATFORMER</p>
+      <h1 class="title">PAPER<span>VALLEY</span></h1>
+      <p class="tagline">Carry the last sunlight home before the hills fold into night.</p>
+      <button id="start-button" class="btn btn-primary" type="button">PRESS ENTER TO BEGIN</button>
+      <div class="controls-grid">
+        <div><kbd>A</kbd><kbd>D</kbd><span>Move</span></div>
+        <div><kbd>SPACE</kbd><span>Jump · hold to glide</span></div>
+        <div><kbd>SHIFT</kbd><span>Paper dash</span></div>
+        <div><kbd>J</kbd><span>Fire a sunbeam</span></div>
+        <div><kbd>MOUSE</kbd><span>Aim · click to fire</span></div>
+        <div><kbd>P</kbd><span>Pause</span></div>
+        <div><kbd>M</kbd><span>Mute</span></div>
+      </div>
+      <p class="best">BEST <span id="best-score">0</span></p>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay" hidden>
+    <div class="panel">
+      <p class="kicker">THE VALLEY HOLDS ITS BREATH</p>
+      <h2 class="panel-title">PAUSED</h2>
+      <div class="panel-actions">
+        <button id="resume-button" class="btn btn-primary" type="button">RESUME</button>
+        <button id="restart-button" class="btn" type="button">RESTART FOLD</button>
+        <a class="btn btn-ghost" href="../../index.html">ARCADE INDEX</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="result" class="overlay" hidden>
+    <div class="panel">
+      <p class="kicker" id="result-kicker">FOLD COMPLETE</p>
+      <h2 class="panel-title" id="result-title">NICE FOLDING</h2>
+      <p class="panel-body" id="result-body"></p>
+      <div class="panel-actions">
+        <button id="result-button" class="btn btn-primary" type="button">NEXT FOLD</button>
+        <a class="btn btn-ghost" href="../../index.html">ARCADE INDEX</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="touch" class="touch" hidden>
+    <div class="touch-cluster touch-left">
+      <button class="touch-btn" data-key="ArrowLeft" type="button" aria-label="Move left">◀</button>
+      <button class="touch-btn" data-key="ArrowRight" type="button" aria-label="Move right">▶</button>
+    </div>
+    <div class="touch-cluster touch-right">
+      <button class="touch-btn touch-fire" data-key="KeyJ" type="button" aria-label="Fire sunbeam">FIRE</button>
+      <button class="touch-btn touch-dash" data-key="ShiftLeft" type="button" aria-label="Dash">DASH</button>
+      <button class="touch-btn touch-jump" data-key="Space" type="button" aria-label="Jump">JUMP</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

@@ -96,6 +96,20 @@ window.ARCADE_GAMES = [
       title: "Zero Days",
       genre: "ARCADE DODGER",
       entry: "games/zero-days/index.html"
+  },
+  {
+    title: "Fog Leviathan",
+    genre: "KAIJU PIER DEFENSE",
+    entry: "games/fog-leviathan/index.html",
+    model: "GitHub Copilot (Copilot SDK; exact model identifier not exposed)",
+    prompt: "C:\\vsc\\test-area\\imgur-to-game\\.github\\copilot-instructions.md\nMake a new game, here's your image [attached image: a foggy ocean pier with a weathered wood deck, a teal-and-white railing, a lamp post and a red-roofed pavilion, and a colossal kaiju silhouette looming out of the fog bank over the sea]"
+  },
+  {
+    title: "Paper Valley",
+    genre: "PAPER-CUT PLATFORMER",
+    entry: "games/paper-valley/index.html",
+    model: "MiniMax M3.1 (GitHub Copilot SDK in VS Code)",
+    prompt: "C:\\vsc\\test-area\\imgur-to-game\\.github\\copilot-instructions.md\nmake a game based on this image, paying attention to the rules above:\n[Pasted Image](file:///c%3A/Users/adria/AppData/Roaming/Code/User/workspaceStorage/vscode-chat-images/image-1796261886888.png) \nBe creative, be thorough, be fantastic\n\n[attached image: a handcrafted paper-cut landscape framed by a red paper canopy, with an orange sun, layered teal, coral, and golden hills, three small blue houses with red roofs, and a tree trunk below]"
   }
 ];
 

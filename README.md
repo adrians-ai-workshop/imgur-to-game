@@ -45,6 +45,8 @@ To run a single game directly, open its page, e.g. `games/resistance-is-tidy/ind
 | Rift Runners (alien hoverbike racing, 3 laps, 8 riders) | `games/rift-runners/` |
 | The Hollow Deep (3D dungeon quest, 5 floors, 5 wardens, great hoards) | `games/hollow-deep/` |
 | Zero Days (arcade dodger, keep the streak alive) | `games/zero-days/` |
+| Fog Leviathan (kaiju pier defense, fog-burning flares, endless waves) | `games/fog-leviathan/` |
+| Paper Valley (paper-cut platformer, 5 folds, eclipse boss) | `games/paper-valley/` |
 
 Resistance Is Tidy controls: WASD to move, mouse to aim, Space or click to assimilate, Q or right-click to scan, Esc to pause, M to mute, F for fullscreen. Each game shows its own controls on its start screen.
 
@@ -88,6 +90,24 @@ browser-local slots (no autosave); the attract menu includes rules and local top
 scores. It works from disk or a static server. See
 [port notes and licensing](games/einstein/README.md) for GPL attribution, original
 source, intentional web differences and tests.
+
+Fog Leviathan (you are standing on the pier from the photo, and something enormous is
+standing in the fog off the end of it): mouse aims, click fires a harpoon, Space launches a
+fog-burning flare that punches a hole in the fog bank and reveals the creature, R reloads,
+P/Esc pauses, M mutes, F fullscreen. Shatter the glowing dorsal plates (each one refunds a
+flare), hit the open mouth when it roars, and land two mouth hits during a charge to stagger
+it instead of taking the slam. Hatchlings crawl up the pilings and run for the pavilion;
+shoot them before they cost you pier integrity. Each wave thickens the fog. Touch: drag to
+aim, tap to fire, on-screen FLARE button. Works from disk or a static server.
+
+Paper Valley (a handcrafted paper-cut platformer built from the red-canopy sunset
+landscape): A/D or arrows move, Space jumps and double-jumps (hold to glide), Shift dashes,
+the mouse aims and click or J fires a sunbeam, P/Esc pauses, M mutes. Collect the three
+sun seals in every fold to unlock the paper house at the end; a seal compass points to
+the nearest one. Five folds escalate from simple hills to moving platforms, spike beds,
+crosswinds, and a final Eclipse boss that fires radial paper shards and summons moths.
+Sun motes refill your beam ammunition and build a score combo. Touch controls appear on
+small screens. Works from disk or a static server.
 
 ## Publishing
 

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#8fa7b3">
+    <title>Fog Leviathan | Arcade</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <div id="hud" hidden>
+      <div class="corner tl">
+        <span class="label">WAVE</span>
+        <span id="wave" class="value">1</span>
+        <div class="fog-meter">
+          <span class="label">FOG</span>
+          <div class="meter"><i id="fog-bar"></i></div>
+        </div>
+      </div>
+      <div class="corner tr">
+        <span class="label">SCORE</span>
+        <span id="score" class="value">000000</span>
+        <span id="combo" class="combo"></span>
+      </div>
+      <div class="corner bl">
+        <span class="label">PIER INTEGRITY</span>
+        <div class="meter integrity"><i id="integrity-bar"></i></div>
+        <span id="integrity-text" class="small">100%</span>
+      </div>
+      <div class="corner br">
+        <div class="ammo" id="ammo"></div>
+        <span class="label">FLARES</span>
+        <div class="flares" id="flares"></div>
+        <button id="flare-btn" class="touch-btn" type="button">FLARE</button>
+      </div>
+    </div>
+
+    <div id="message" aria-live="polite">
+      <span id="msg-main" class="main"></span>
+      <span id="msg-sub" class="sub"></span>
+    </div>
+
+    <div id="overlay" class="overlay">
+      <div class="panel" id="attract-panel">
+        <p class="eyebrow">MANHATTAN BEACH PIER &mdash; 6:12 AM &mdash; FOG ADVISORY</p>
+        <h1>FOG<br>LEVIATHAN</h1>
+        <p class="tagline">Something enormous is standing in the fog off the end of the pier.
+          You have a harpoon launcher, a box of fog-burning flares, and a railing.
+          Keep the pier standing.</p>
+        <button id="start-btn" class="primary" type="button">START &mdash; PRESS ENTER</button>
+        <p class="controls">MOUSE aim &middot; CLICK fire &middot; SPACE flare &middot; R reload &middot; P pause &middot; M mute &middot; F fullscreen</p>
+        <p class="best" id="best-line"></p>
+      </div>
+      <div class="panel" id="pause-panel" hidden>
+        <h2>PAUSED</h2>
+        <p class="tagline">The fog waits. Press P or Esc to resume.</p>
+        <button id="resume-btn" class="primary" type="button">RESUME</button>
+      </div>
+      <div class="panel" id="over-panel" hidden>
+        <h2>THE PIER IS LOST</h2>
+        <p id="over-stats"></p>
+        <button id="retry-btn" class="primary" type="button">RETRY &mdash; PRESS ENTER</button>
+      </div>
+    </div>
+
+    <script src="game.js"></script>
+  </body>
+</html>
