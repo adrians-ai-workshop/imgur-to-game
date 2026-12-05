@@ -110,6 +110,20 @@ window.ARCADE_GAMES = [
     entry: "games/paper-valley/index.html",
     model: "MiniMax M3.1 (GitHub Copilot SDK in VS Code)",
     prompt: "C:\\vsc\\test-area\\imgur-to-game\\.github\\copilot-instructions.md\nmake a game based on this image, paying attention to the rules above:\n[Pasted Image](file:///c%3A/Users/adria/AppData/Roaming/Code/User/workspaceStorage/vscode-chat-images/image-1796261886888.png) \nBe creative, be thorough, be fantastic\n\n[attached image: a handcrafted paper-cut landscape framed by a red paper canopy, with an orange sun, layered teal, coral, and golden hills, three small blue houses with red roofs, and a tree trunk below]"
+  },
+  {
+    title: "Wunderglow",
+    genre: "HOLIDAY LIGHT-TUNNEL RUNNER",
+    entry: "games/wunderglow/index.html",
+    model: "Claude (via Cline, VS Code)",
+    prompt: "Make a game based on this image, here are the instructions: C:\\vsc\\test-area\\imgur-to-game\\.github\\copilot-instructions.md\n\n[attached image: an online ad for \"50 Acres of Holiday Magic\" by Wunder Glow showing a long arched tunnel of neon holiday lights — blue, purple, pink and teal light arcs strung with glowing snowflakes — over a wet reflective walkway at night]"
+  },
+  {
+    title: "Break the Ice",
+    genre: "VOXEL ICE-SMASHING ARCADE",
+    entry: "games/break-the-ice/index.html",
+    model: "Claude (via Cline, VS Code)",
+    prompt: "C:\\vsc\\test-area\\imgur-to-game\\.github\\copilot-instructions.md\nMake this one as a very nice voxel-styled 2.5d arcade game\n\n[attached image: a 4-panel bird-therapy meme — a penguin and an owl sit in a group session captioned IF IT'S YOUR FIRST TIME AT BIRD THERAPY: WELCOME; the owl says I'VE GOT A LITTLE EXERCISE TO BREAK THE ICE; the penguin's eyes go wide as BREAK THE ICE text explodes around it; finally the penguin belly-flops through the ice sending birds scattering against a hot-pink background]"
   }
 ];
 

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060312">
+  <meta name="description" content="Wunderglow — fly an endless tunnel of neon holiday lights, collect snowflake orbs and light up 50 acres of magic.">
+  <title>Wunderglow — Holiday Light Tunnel Runner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Wunderglow game canvas"></canvas>
+
+  <div id="hud" class="hud" hidden>
+    <div class="hud-left">
+      <div class="hud-label">SCORE</div>
+      <div class="hud-value" id="hud-score">000000</div>
+      <div class="hud-sub" id="hud-best">BEST 000000</div>
+      <div class="hud-combo" id="hud-combo" hidden></div>
+    </div>
+    <div class="hud-center">
+      <div class="acres-track"><div class="acres-fill" id="hud-acres-fill"></div></div>
+      <div class="hud-label" id="hud-acres-label">0.0 / 50 ACRES</div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-label">GLOW</div>
+      <div class="hud-lives" id="hud-lives"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+
+  <section id="screen-attract" class="screen">
+    <div class="panel">
+      <p class="eyebrow">WUNDER GLOW PRESENTS</p>
+      <h1 class="title">WUNDER<span>GLOW</span></h1>
+      <p class="tagline">50 ACRES OF HOLIDAY MAGIC</p>
+      <p class="start-hint pulse">PRESS SPACE OR TAP TO FLY</p>
+      <ul class="controls">
+        <li><b>MOUSE / TOUCH / WASD / ARROWS</b> — steer the glow</li>
+        <li><b>COLLECT</b> snowflake orbs · <b>DODGE</b> frost shards</li>
+        <li><b>P / ESC</b> pause · <b>M</b> mute</li>
+      </ul>
+      <p class="best-line" id="attract-best"></p>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="screen" hidden>
+    <div class="panel">
+      <h2 class="screen-title">PAUSED</h2>
+      <p class="hint-small">P / ESC OR TAP TO RESUME</p>
+    </div>
+  </section>
+
+  <section id="screen-over" class="screen" hidden>
+    <div class="panel">
+      <h2 class="screen-title over-title">THE LIGHTS WENT OUT</h2>
+      <p class="stats" id="over-stats"></p>
+      <p class="start-hint pulse">SPACE OR TAP TO FLY AGAIN</p>
+    </div>
+  </section>
+
+  <section id="screen-win" class="screen" hidden>
+    <div class="panel">
+      <h2 class="screen-title win-title">50 ACRES GLOWING!</h2>
+      <p class="stats" id="win-stats"></p>
+      <p class="start-hint pulse">SPACE OR TAP TO RUN IT AGAIN</p>
+      <p class="hint-small">PRESS E TO KEEP FLYING — ENDLESS MODE</p>
+    </div>
+  </section>
+
+  <button id="mute-btn" class="mute-btn" type="button" aria-label="Mute">SOUND ON</button>
+
+  <script src="game.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>BREAK THE ICE — Voxel Bird Therapy Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Fullscreen game canvas (the whole playfield) -->
+  <canvas id="game" aria-label="Break the Ice game canvas"></canvas>
+
+  <!-- ===================== IN-GAME HUD (overlay) ===================== -->
+  <div id="hud" class="hud" aria-hidden="false">
+    <div class="hud-row hud-top">
+      <div class="hud-panel hud-score">
+        <div class="hud-label">SCORE</div>
+        <div class="hud-value" id="scoreVal">0</div>
+        <div class="hud-sub">HIGH <span id="highVal">0</span></div>
+      </div>
+
+      <div class="hud-panel hud-wave">
+        <div class="wave-line">
+          <span class="hud-label">WAVE</span>
+          <span class="wave-num" id="waveVal">1</span>
+        </div>
+        <div class="quota-line"><span id="brokenVal">0</span> / <span id="quotaVal">0</span> ICE</div>
+        <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+      </div>
+
+      <div class="hud-panel hud-right">
+        <div class="hud-label">LIVES</div>
+        <div class="lives" id="livesBox"></div>
+        <div class="combo" id="comboBox"><span id="comboVal">x1</span></div>
+      </div>
+    </div>
+
+    <div class="hud-row hud-bottom">
+      <div class="rage-wrap" id="rageWrap">
+        <div class="rage-top">
+          <span class="rage-title">RAGE</span>
+          <span class="rage-hint" id="rageHint">SLAM ICE TO CHARGE</span>
+        </div>
+        <div class="rage-track"><div class="rage-fill" id="rageFill"></div></div>
+      </div>
+    </div>
+
+    <button class="icon-btn" id="muteBtn" type="button" title="Mute (M)" aria-label="Toggle sound">♪</button>
+    <button class="icon-btn" id="pauseBtn" type="button" title="Pause (P)" aria-label="Pause">II</button>
+  </div>
+
+  <!-- ===================== CENTER BANNERS ===================== -->
+  <div id="banner" class="banner" aria-live="polite"></div>
+  <div id="rageFlash" class="rage-flash" aria-hidden="true"></div>
+
+  <!-- ===================== TOUCH CONTROLS ===================== -->
+  <div id="touch" class="touch" aria-hidden="true">
+    <div class="stick-zone" id="stickZone">
+      <div class="stick-base" id="stickBase"><div class="stick-knob" id="stickKnob"></div></div>
+    </div>
+    <div class="touch-buttons">
+      <button class="touch-btn slam" id="touchSlam" type="button">SLAM</button>
+      <button class="touch-btn rage" id="touchRage" type="button">RAGE</button>
+    </div>
+  </div>
+
+  <!-- ===================== OVERLAY SCREENS ===================== -->
+  <div id="overlay" class="overlay">
+
+    <!-- ATTRACT / TITLE -->
+    <section class="screen screen-attract" id="screenAttract">
+      <div class="therapy-sign">BIRD THERAPY &nbsp;•&nbsp; GROUP SESSION</div>
+      <h1 class="title">
+        <span class="title-break">BREAK</span>
+        <span class="title-the">THE</span>
+        <span class="title-ice">ICE</span>
+      </h1>
+      <div class="bubble" id="bubble">“IF IT’S YOUR FIRST TIME AT BIRD THERAPY: WELCOME.”</div>
+      <div class="press-start" id="pressStart">CLICK OR PRESS <span class="key">ENTER</span> TO PLAY</div>
+      <div class="controls-card">
+        <div class="ctrl"><b>MOVE</b><span>WASD / ARROWS / DRAG</span></div>
+        <div class="ctrl"><b>SLAM</b><span>SPACE / CLICK / TAP</span></div>
+        <div class="ctrl"><b>BREAK THE ICE</b><span>SHIFT (WHEN RAGE FULL)</span></div>
+        <div class="ctrl"><b>PAUSE / MUTE</b><span>P / M</span></div>
+      </div>
+    </section>
+
+    <!-- PAUSE -->
+    <section class="screen screen-pause" id="screenPause" hidden>
+      <h2 class="screen-title">PAUSED</h2>
+      <p class="screen-sub">The ice isn’t going to break itself.</p>
+      <div class="controls-card">
+        <div class="ctrl"><b>MOVE</b><span>WASD / ARROWS</span></div>
+        <div class="ctrl"><b>SLAM</b><span>SPACE</span></div>
+        <div class="ctrl"><b>BREAK THE ICE</b><span>SHIFT</span></div>
+      </div>
+      <button class="big-btn" id="resumeBtn" type="button">RESUME</button>
+      <button class="ghost-btn" id="quitBtn" type="button">QUIT TO TITLE</button>
+    </section>
+
+    <!-- GAME OVER -->
+    <section class="screen screen-over" id="screenOver" hidden>
+      <h2 class="screen-title over-title">SESSION OVER</h2>
+      <p class="screen-sub" id="overQuip">The owl writes “making progress” in the chart.</p>
+      <div class="final-stats">
+        <div class="stat"><span class="stat-label">FINAL SCORE</span><span class="stat-value" id="finalScore">0</span></div>
+        <div class="stat"><span class="stat-label">WAVE REACHED</span><span class="stat-value" id="finalWave">1</span></div>
+        <div class="stat"><span class="stat-label">BEST COMBO</span><span class="stat-value" id="finalCombo">x1</span></div>
+        <div class="stat"><span class="stat-label">HIGH SCORE</span><span class="stat-value" id="finalHigh">0</span></div>
+      </div>
+      <div class="new-best" id="newBest" hidden>★ NEW HIGH SCORE ★</div>
+      <button class="big-btn" id="retryBtn" type="button">PLAY AGAIN</button>
+      <button class="ghost-btn" id="titleBtn" type="button">BACK TO TITLE</button>
+    </section>
+
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="voxel.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

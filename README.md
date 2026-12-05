@@ -47,6 +47,8 @@ To run a single game directly, open its page, e.g. `games/resistance-is-tidy/ind
 | Zero Days (arcade dodger, keep the streak alive) | `games/zero-days/` |
 | Fog Leviathan (kaiju pier defense, fog-burning flares, endless waves) | `games/fog-leviathan/` |
 | Paper Valley (paper-cut platformer, 5 folds, eclipse boss) | `games/paper-valley/` |
+| Wunderglow (holiday light-tunnel runner, 50 acres to light up) | `games/wunderglow/` |
+| Break the Ice (voxel ice-smashing, waves + combo + BREAK THE ICE rage) | `games/break-the-ice/` |
 
 Resistance Is Tidy controls: WASD to move, mouse to aim, Space or click to assimilate, Q or right-click to scan, Esc to pause, M to mute, F for fullscreen. Each game shows its own controls on its start screen.
 
@@ -108,6 +110,14 @@ the nearest one. Five folds escalate from simple hills to moving platforms, spik
 crosswinds, and a final Eclipse boss that fires radial paper shards and summons moths.
 Sun motes refill your beam ammunition and build a score combo. Touch controls appear on
 small screens. Works from disk or a static server.
+
+Break the Ice (a voxel 2.5D ice-smashing arcade — waddle a penguin across a frozen bird-therapy
+pond, belly-flop the ice, chain combos, and unleash the BREAK THE ICE rage): WASD/arrows or drag
+to move, Space/click/tap to slam the ice, and Shift (or the RAGE button) once the RAGE meter is
+full to BREAK THE ICE in a screen-clearing shockwave that sends the other birds scattering. Clear
+each wave's ice quota before the clock runs out — three lives, a combo multiplier up to x8, bonus
+frozen-fish blocks, and a persistent high score. P/Esc pause, M mute. Touch controls appear on
+mobile. Works from disk or a static server.
 
 ## Publishing
 
