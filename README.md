@@ -6,7 +6,7 @@ A small browser arcade where each game is built from an Imgur image and a prompt
 
 **Online:** [Play the arcade on GitHub Pages](https://adrians-ai-workshop.github.io/imgur-to-game/).
 
-**Quickest:** open `index.html` in a modern browser (Chrome, Edge, Firefox or Safari). Click **Browse games** and pick a title. The games also work when opened straight from disk.
+**Quickest:** open `index.html` in a modern browser (Chrome, Edge, Firefox or Safari). Click **Browse games** and pick a title. The games also work when opened straight from disk. Christmas Snow Globe requires an internet connection to load Three.js.
 
 **With a local server (optional):** from this folder, run one of:
 
@@ -49,6 +49,7 @@ To run a single game directly, open its page, e.g. `games/resistance-is-tidy/ind
 | Paper Valley (paper-cut platformer, 5 folds, eclipse boss) | `games/paper-valley/` |
 | Wunderglow (holiday light-tunnel runner, 50 acres to light up) | `games/wunderglow/` |
 | Break the Ice (voxel ice-smashing, waves + combo + BREAK THE ICE rage) | `games/break-the-ice/` |
+| Christmas Snow Globe (interactive 3D village) | `games/xmas-snow-globe/` |
 
 Resistance Is Tidy controls: WASD to move, mouse to aim, Space or click to assimilate, Q or right-click to scan, Esc to pause, M to mute, F for fullscreen. Each game shows its own controls on its start screen.
 

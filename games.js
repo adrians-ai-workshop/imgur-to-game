@@ -124,6 +124,11 @@ window.ARCADE_GAMES = [
     entry: "games/break-the-ice/index.html",
     model: "Claude (via Cline, VS Code)",
     prompt: "C:\\vsc\\test-area\\imgur-to-game\\.github\\copilot-instructions.md\nMake this one as a very nice voxel-styled 2.5d arcade game\n\n[attached image: a 4-panel bird-therapy meme — a penguin and an owl sit in a group session captioned IF IT'S YOUR FIRST TIME AT BIRD THERAPY: WELCOME; the owl says I'VE GOT A LITTLE EXERCISE TO BREAK THE ICE; the penguin's eyes go wide as BREAK THE ICE text explodes around it; finally the penguin belly-flops through the ice sending birds scattering against a hot-pink background]"
+  },
+  {
+    title: "Christmas Snow Globe",
+    genre: "INTERACTIVE 3D SCENE",
+    entry: "games/xmas-snow-globe/index.html"
   }
 ];
 
