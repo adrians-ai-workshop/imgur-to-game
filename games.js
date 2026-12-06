@@ -129,6 +129,13 @@ window.ARCADE_GAMES = [
     title: "Christmas Snow Globe",
     genre: "INTERACTIVE 3D SCENE",
     entry: "games/xmas-snow-globe/index.html"
+  },
+  {
+    title: "The Never-Lost Turtle",
+    genre: "GARDEN STEALTH",
+    entry: "games/never-lost-turtle/index.html",
+    model: "Claude (via Cline, VS Code)",
+    prompt: "C:\\vsc\\test-area\\imgur-to-game\\.github\\copilot-instructions.md instruction\nyou r image:\nNow make a game\n\n[attached image: a tweet-style post captioned \"The turtle is so small that its owner found a solution to never lose it in the garden again.\" showing two photos — a tiny tortoise with a green coil stake topped by a pink plastic flower clipped over its shell on a pavement, and the same tiny tortoise almost invisible in tall garden grass with just the pink flower peeking out; posted by Sadie (@TheToeyArtist), 21st Nov, captioned \"Alright now this is adorable AF\"]"
   }
 ];
 

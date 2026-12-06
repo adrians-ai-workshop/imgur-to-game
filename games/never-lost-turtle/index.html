@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a160e">
+<title>The Never-Lost Turtle</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#0a160e;
+  font-family:"Lucida Console",ui-monospace,Menlo,Consolas,monospace;
+  color:#eafbe7;-webkit-user-select:none;user-select:none;touch-action:none}
+#game{position:fixed;inset:0;display:block}
+/* ---------- HUD overlay ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:4;
+  padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right))
+          calc(10px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  display:flex;flex-direction:column;justify-content:space-between}
+#hud[hidden]{display:none}
+.hud-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hud-bottom{align-items:flex-end}
+.hud-chip{background:rgba(8,20,12,.58);border:1px solid rgba(255,255,255,.16);
+  border-radius:8px;padding:6px 10px;font-size:13px;letter-spacing:1px;
+  text-shadow:0 1px 2px #000;white-space:nowrap}
+#hearts{color:#ff6b81;font-size:17px;letter-spacing:3px}
+.stamina-wrap{width:min(240px,34vw);height:10px;background:rgba(8,20,12,.6);
+  border:1px solid rgba(255,255,255,.22);border-radius:6px;overflow:hidden}
+#stamina{height:100%;width:100%;background:linear-gradient(90deg,#ffd166,#f4a259)}
+/* ---------- fullscreen screens ---------- */
+.screen{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;gap:16px;padding:24px;
+  background:radial-gradient(ellipse at center,rgba(6,14,9,.30),rgba(4,10,6,.82))}
+.screen[hidden]{display:none}
+.game-title{font-size:clamp(34px,7vw,84px);line-height:1.04;letter-spacing:4px;color:#fff;
+  text-shadow:0 4px 0 #1c3a24,0 10px 28px rgba(0,0,0,.65)}
+.game-title .accent{color:#ff8fc0}
+.tag{max-width:600px;color:#cfe8cf;font-size:15px;line-height:1.6}
+.tag em{color:#ff8fc0;font-style:normal}
+.turtle-emoji{font-size:clamp(44px,8vw,88px);animation:bob 2.6s ease-in-out infinite;
+  filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-14px) rotate(6deg)}}
+.press{font-size:clamp(14px,2.2vw,20px);letter-spacing:3px;color:#ffd166;
+  animation:blink 1.15s steps(2) infinite;text-shadow:0 2px 0 #000}
+@keyframes blink{50%{opacity:.15}}
+.controls{font-size:12px;color:#9fc79f;letter-spacing:1px;line-height:2}
+/* ---------- banner ---------- */
+#banner{position:fixed;top:17%;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;
+  font-size:clamp(16px,3.2vw,32px);letter-spacing:3px;color:#fff;text-align:center;
+  background:rgba(8,20,12,.74);border:1px solid rgba(255,255,255,.22);
+  padding:10px 22px;border-radius:10px;text-shadow:0 2px 0 #000;
+  opacity:0;transition:opacity .25s;max-width:92vw}
+#banner.show{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" hidden>
+  <div class="hud-row">
+    <div class="hud-chip" id="hearts">&#9829;&#9829;&#9829;</div>
+    <div class="hud-chip" id="lettuce-ct">LETTUCE 0/6</div>
+    <div class="hud-chip" id="level-ct">LEVEL 1</div>
+  </div>
+  <div class="hud-row hud-bottom">
+    <div class="stamina-wrap"><div id="stamina"></div></div>
+    <div class="hud-chip" id="time-ct">TIME 90</div>
+    <div class="hud-chip" id="score-ct">SCORE 0</div>
+  </div>
+</div>
+
+<div class="screen" id="title-screen">
+  <div class="turtle-emoji" aria-hidden="true">&#128034;&#127800;</div>
+  <h1 class="game-title">THE NEVER-LOST<br><span class="accent">TURTLE</span></h1>
+  <p class="tag">One tiny tortoise. One enormous garden. One <em>very</em> conspicuous flower.
+    Gather the lettuce, dodge the cat, shake the crow &mdash; and always, always find your way home.</p>
+  <p class="controls">MOVE &mdash; WASD / ARROWS (or drag on touch)&nbsp; &middot;&nbsp; SPRINT &mdash; SHIFT / double-tap<br>
+    HIDE in tall grass to slip past the cat &nbsp;&middot;&nbsp; but the pink flower always shows&hellip;<br>
+    when a crow cries, move out of its shrinking shadow!</p>
+  <p class="press">PRESS ENTER OR TAP TO START</p>
+</div>
+
+<div class="screen" id="gameover-screen" hidden>
+  <div class="turtle-emoji" aria-hidden="true">&#128034;&#128164;</div>
+  <h1 class="game-title">LOST&hellip;<br><span class="accent">BUT NOT FOR LONG</span></h1>
+  <p class="tag" id="final-score">SCORE 0</p>
+  <p class="press">PRESS ENTER OR TAP TO TRY AGAIN</p>
+</div>
+
+<div id="banner" role="status"></div>
+
+<script>
+"use strict";
+// ============ THE NEVER-LOST TURTLE ============
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const hud = document.getElementById("hud");
+const titleScreen = document.getElementById("title-screen");
+const gameoverScreen = document.getElementById("gameover-screen");
+const finalScoreEl = document.getElementById("final-score");
+const bannerEl = document.getElementById("banner");
+const heartsEl = document.getElementById("hearts");
+const lettuceEl = document.getElementById("lettuce-ct");
+const levelEl = document.getElementById("level-ct");
+const timeEl = document.getElementById("time-ct");
+const scoreEl = document.getElementById("score-ct");
+const staminaEl = document.getElementById("stamina");
+
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  canvas.style.width = W + "px";
+  canvas.style.height = H + "px";
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener("resize", resize);
+resize();
+
+// ---------- tiny helpers ----------
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const dist2 = (ax, ay, bx, by) => { const dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// ---------- audio (WebAudio, no assets) ----------
+let AC = null;
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === "suspended") AC.resume();
+  return AC;
+}
+function beep(freq, dur, type, vol, slide) {
+  const ac = audio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || "square"; o.frequency.value = freq;
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), ac.currentTime + dur);
+  g.gain.value = vol || 0.08;
+  g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+  o.connect(g).connect(ac.destination);
+  o.start(); o.stop(ac.currentTime + dur);
+}
+const sfx = {
+  pickup: () => { beep(660, 0.09, "square", 0.07); setTimeout(() => beep(990, 0.12, "square", 0.07), 70); },
+  hurt: () => beep(220, 0.35, "sawtooth", 0.1, -160),
+  crow: () => beep(1200, 0.18, "sawtooth", 0.06, -700),
+  level: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.14, "triangle", 0.08), i * 110)); },
+  home: () => { [392, 523, 659].forEach((f, i) => setTimeout(() => beep(f, 0.16, "triangle", 0.08), i * 130)); },
+  start: () => beep(440, 0.2, "triangle", 0.09, 440),
+  meow: () => beep(700, 0.25, "sine", 0.07, 250),
+};
+
+// ---------- input ----------
+const keys = {};
+window.addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
+  if (e.code === "Enter" || e.code === "Space") {
+    if (state.mode === "attract") startGame();
+    else if (state.mode === "gameover") { state.mode = "attract"; showTitle(); }
+  }
+});
+window.addEventListener("keyup", e => { keys[e.code] = false; });
+let touchVec = null;
+canvas.addEventListener("pointerdown", e => {
+  audio();
+  if (state.mode === "attract") { startGame(); return; }
+  if (state.mode === "gameover") { state.mode = "attract"; showTitle(); return; }
+  touchVec = { ox: e.clientX, oy: e.clientY, x: 0, y: 0 };
+});
+titleScreen.addEventListener("pointerdown", () => { if (state.mode === "attract") startGame(); });
+gameoverScreen.addEventListener("pointerdown", () => { if (state.mode === "gameover") { state.mode = "attract"; showTitle(); } });
+canvas.addEventListener("pointermove", e => {
+  if (!touchVec) return;
+  touchVec.x = clamp((e.clientX - touchVec.ox) / 40, -1, 1);
+  touchVec.y = clamp((e.clientY - touchVec.oy) / 40, -1, 1);
+});
+window.addEventListener("pointerup", () => { touchVec = null; });
+
+function inputVec() {
+  let x = 0, y = 0;
+  if (keys.KeyA || keys.ArrowLeft) x -= 1;
+  if (keys.KeyD || keys.ArrowRight) x += 1;
+  if (keys.KeyW || keys.ArrowUp) y -= 1;
+  if (keys.KeyS || keys.ArrowDown) y += 1;
+  if (touchVec) { x += touchVec.x; y += touchVec.y; }
+  const m = Math.hypot(x, y);
+  if (m > 1) { x /= m; y /= m; }
+  return { x, y, sprint: !!(keys.ShiftLeft || keys.ShiftRight) };
+}
+// ---------- world generation ----------
+function genWorld(level) {
+  const grass = [], beds = [], rocks = [], flowers = [], mowers = [];
+  const patches = 6 + Math.min(level, 6);
+  for (let i = 0; i < patches; i++) {
+    grass.push({ x: rand(80, W - 80), y: rand(140, H - 60), r: rand(46, 78), sway: rand(0, 6.28) });
+  }
+  const bedCount = 3 + Math.min(2, Math.floor(level / 2));
+  for (let i = 0; i < bedCount; i++) {
+    const bw = rand(120, 190), bh = rand(70, 100);
+    beds.push({ x: rand(60, W - bw - 60), y: rand(170, H - bh - 90), w: bw, h: bh });
+  }
+  const lettuce = [];
+  beds.forEach(b => {
+    const n = 1 + (Math.random() < 0.5 ? 1 : 0);
+    for (let i = 0; i < n; i++) lettuce.push({ x: b.x + rand(20, b.w - 20), y: b.y + rand(18, b.h - 18), taken: false });
+  });
+  const strays = 1 + Math.min(3, level);
+  for (let i = 0; i < strays; i++) lettuce.push({ x: rand(60, W - 60), y: rand(190, H - 80), taken: false });
+  for (let i = 0; i < 7; i++) rocks.push({ x: rand(40, W - 40), y: rand(180, H - 50), r: rand(9, 20) });
+  for (let i = 0; i < 26; i++) flowers.push({ x: rand(20, W - 20), y: rand(150, H - 20), c: ["#ff8fb3","#ffd166","#c792ea","#ff9e6b"][i % 4], r: rand(2.5, 4.5) });
+  if (level >= 2) {
+    const mc = Math.min(3, level - 1);
+    for (let i = 0; i < mc; i++) mowers.push({ x: (W / (mc + 1)) * (i + 1), y: rand(160, H - 220), dir: 1, speed: rand(70, 110), wait: rand(1, 3) });
+  }
+  return { grass, beds, rocks, flowers, lettuce, mowers,
+    house: { x: W / 2, y: 74 },
+    timeLimit: Math.max(45, 85 - level * 4),
+    catSpeed: 62 + level * 7,
+    catCount: Math.min(1 + Math.floor(level / 2), 4) };
+}
+
+// ---------- game state ----------
+let turtle, cats, crows, particles, floaters;
+let state = { mode: "attract", level: 1, score: 0, lives: 3, time: 0, world: null,
+  shake: 0, bannerT: 0, attractT: 0, invuln: 0, crowTimer: 6, homeGlow: 0 };
+
+function resetEntities() {
+  const w = state.world;
+  turtle = { x: w.house.x, y: w.house.y + 70, vx: 0, vy: 0, dir: 1, walk: 0, stamina: 1, hidden: false };
+  cats = [];
+  for (let i = 0; i < w.catCount; i++) {
+    cats.push({ x: rand(100, W - 100), y: rand(H * 0.45, H - 80), vx: 0, vy: 0,
+      tx: rand(100, W - 100), ty: rand(180, H - 80), alert: 0, mode: "roam", t: 0, dir: 1 });
+  }
+  crows = []; particles = []; floaters = [];
+  state.crowTimer = 6;
+}
+function newLevel(level) {
+  state.level = level;
+  state.world = genWorld(level);
+  state.time = state.world.timeLimit;
+  resetEntities();
+  state.invuln = 2;
+}
+function startGame() {
+  audio(); sfx.start();
+  state.score = 0; state.lives = 3;
+  titleScreen.hidden = true; gameoverScreen.hidden = true;
+  hud.hidden = false;
+  newLevel(1);
+  state.mode = "play";
+  showBanner("LEVEL 1 — FIND THE LETTUCE!", 2.4);
+}
+function showTitle() {
+  titleScreen.hidden = false; gameoverScreen.hidden = true; hud.hidden = true;
+  state.world = genWorld(1); resetEntities();
+  state.mode = "attract"; state.attractT = 0;
+}
+function showBanner(text, secs) {
+  bannerEl.textContent = text; bannerEl.classList.add("show"); state.bannerT = secs;
+}
+function hideBanner() { bannerEl.classList.remove("show"); }
+// ---------- particles ----------
+function puff(x, y, color, n, spd) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, Math.PI * 2), s = rand(spd * 0.3, spd);
+    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 20, life: rand(0.4, 0.9), t: 0, color, r: rand(2, 5) });
+  }
+}
+function floatText(x, y, text, color) {
+  floaters.push({ x, y, text, color, t: 0 });
+}
+
+// ---------- update ----------
+function hurtTurtle(reason) {
+  if (state.invuln > 0 || state.mode !== "play") return;
+  state.lives--; state.shake = 0.5; state.invuln = 2;
+  sfx.hurt();
+  puff(turtle.x, turtle.y, "#ff6b81", 18, 130);
+  floatText(turtle.x, turtle.y - 30, reason, "#ff6b81");
+  turtle.x = state.world.house.x; turtle.y = state.world.house.y + 70;
+  turtle.vx = turtle.vy = 0;
+  if (state.lives <= 0) {
+    state.mode = "gameover";
+    hud.hidden = true; hideBanner();
+    finalScoreEl.textContent = "SCORE " + state.score + " — reached level " + state.level;
+    gameoverScreen.hidden = false;
+  } else {
+    showBanner(reason + "  (" + state.lives + " left)", 1.6);
+  }
+}
+
+function updatePlay(dt) {
+  const w = state.world;
+  state.time -= dt;
+  if (state.time <= 0) {
+    state.time = w.timeLimit;
+    hurtTurtle("TIME'S UP!");
+    if (state.mode !== "play") return;
+    showBanner("TOO SLOW! THE GARDENER CLOCKED YOU", 1.8);
+  }
+  state.invuln = Math.max(0, state.invuln - dt);
+
+  // --- turtle movement ---
+  const iv = inputVec();
+  const sprinting = iv.sprint && turtle.stamina > 0 && (iv.x || iv.y);
+  const speed = sprinting ? 205 : 92;
+  turtle.stamina = clamp(turtle.stamina + (sprinting ? -0.5 : 0.25) * dt, 0, 1);
+  turtle.vx = lerp(turtle.vx, iv.x * speed, 1 - Math.pow(0.001, dt));
+  turtle.vy = lerp(turtle.vy, iv.y * speed, 1 - Math.pow(0.001, dt));
+  turtle.x = clamp(turtle.x + turtle.vx * dt, 18, W - 18);
+  turtle.y = clamp(turtle.y + turtle.vy * dt, 130, H - 22);
+  if (Math.abs(turtle.vx) > 4) turtle.dir = turtle.vx > 0 ? 1 : -1;
+  turtle.walk += Math.hypot(turtle.vx, turtle.vy) * dt * 0.09;
+  turtle.hidden = w.grass.some(g => dist2(turtle.x, turtle.y, g.x, g.y) < g.r * g.r * 0.72);
+  if (sprinting && Math.random() < 0.3) puff(turtle.x - turtle.dir * 10, turtle.y + 8, "rgba(120,90,60,0.5)", 1, 30);
+
+  // --- lettuce pickup ---
+  let remaining = 0;
+  w.lettuce.forEach(l => {
+    if (l.taken) return;
+    remaining++;
+    if (dist2(turtle.x, turtle.y, l.x, l.y) < 26 * 26) {
+      l.taken = true; remaining--;
+      state.score += 100;
+      sfx.pickup();
+      puff(l.x, l.y, "#7ed957", 12, 90);
+      floatText(l.x, l.y - 20, "+100", "#d4f36b");
+    }
+  });
+  // --- cats ---
+  cats.forEach(cat => {
+    cat.t -= dt;
+    const seesTurtle = !turtle.hidden && state.invuln <= 0 && dist2(cat.x, cat.y, turtle.x, turtle.y) < 260 * 260;
+    if (seesTurtle && cat.mode === "roam") {
+      cat.mode = "pounce"; cat.t = 3.2; sfx.meow();
+      floatText(cat.x, cat.y - 34, "!", "#ff6b81");
+    }
+    let tx, ty, sp;
+    if (cat.mode === "pounce") {
+      tx = turtle.x; ty = turtle.y; sp = w.catSpeed * 1.55;
+      if (cat.t <= 0) { cat.mode = "roam"; cat.tx = rand(80, W - 80); cat.ty = rand(180, H - 80); }
+      if (dist2(cat.x, cat.y, turtle.x, turtle.y) < 30 * 30) hurtTurtle("THE CAT FOUND YOU!");
+    } else {
+      tx = cat.tx; ty = cat.ty; sp = w.catSpeed * 0.55;
+      if (dist2(cat.x, cat.y, cat.tx, cat.ty) < 20 * 20 || cat.t <= 0) {
+        cat.tx = rand(80, W - 80); cat.ty = rand(180, H - 80); cat.t = rand(3, 6);
+      }
+    }
+    const a = Math.atan2(ty - cat.y, tx - cat.x);
+    cat.vx = lerp(cat.vx, Math.cos(a) * sp, 1 - Math.pow(0.01, dt));
+    cat.vy = lerp(cat.vy, Math.sin(a) * sp, 1 - Math.pow(0.01, dt));
+    cat.x = clamp(cat.x + cat.vx * dt, 20, W - 20);
+    cat.y = clamp(cat.y + cat.vy * dt, 150, H - 20);
+    if (Math.abs(cat.vx) > 4) cat.dir = cat.vx > 0 ? 1 : -1;
+  });
+
+  // --- crows attack the flower marker ---
+  state.crowTimer -= dt;
+  if (state.crowTimer <= 0 && crows.length < 2) {
+    state.crowTimer = rand(5, 9) - Math.min(3, state.level * 0.4);
+    const fromLeft = Math.random() < 0.5;
+    crows.push({ x: fromLeft ? -40 : W + 40, y: rand(-40, 60), tx: turtle.x, ty: turtle.y,
+      phase: "dive", flap: 0 });
+    sfx.crow();
+    showBanner("CROW! MOVE OFF THE SHADOW!", 1.2);
+  }
+  crows.forEach(cr => {
+    cr.flap += dt * 18;
+    if (cr.phase === "dive") {
+      const dx = cr.tx - cr.x, dy = cr.ty - cr.y, d = Math.hypot(dx, dy) || 1, sp = 340;
+      cr.x += dx / d * sp * dt; cr.y += dy / d * sp * dt;
+      if (d < 12) {
+        puff(cr.tx, cr.ty, "#2b2b33", 10, 80);
+        if (dist2(turtle.x, turtle.y, cr.tx, cr.ty) < 34 * 34 && state.invuln <= 0) {
+          hurtTurtle("THE CROW GOT THE FLOWER!");
+        } else {
+          state.score += 25; floatText(cr.tx, cr.ty - 24, "DODGED +25", "#ffd166");
+        }
+        cr.phase = "leave";
+      }
+    } else {
+      cr.x += (cr.x < W / 2 ? -1 : 1) * 420 * dt;
+      cr.y -= 260 * dt;
+    }
+  });
+  crows = crows.filter(cr => cr.x > -80 && cr.x < W + 80 && cr.y > -120);
+
+  // --- mowers ---
+  w.mowers.forEach(m => {
+    if (m.wait > 0) { m.wait -= dt; return; }
+    m.y += m.dir * m.speed * dt;
+    if (m.y > H - 120) { m.dir = -1; m.wait = rand(1, 2.5); }
+    if (m.y < 150) { m.dir = 1; m.wait = rand(1, 2.5); }
+    if (Math.abs(m.x - turtle.x) < 26 && Math.abs(m.y - turtle.y) < 40) hurtTurtle("MOWED DOWN!");
+    if (Math.random() < 0.4) puff(m.x + rand(-20, 20), m.y + 26, "rgba(110,190,90,0.6)", 1, 60);
+  });
+  // --- home ---
+  if (remaining === 0) {
+    state.homeGlow = (state.homeGlow + dt * 4) % (Math.PI * 2);
+    if (dist2(turtle.x, turtle.y, w.house.x, w.house.y + 40) < 46 * 46) {
+      const bonus = Math.ceil(state.time) * 5;
+      state.score += bonus;
+      state.time = 9999; // freeze during transition
+      sfx.home();
+      state.mode = "between";
+      showBanner("HOME SAFE! LEVEL " + state.level + " CLEAR  +" + bonus + " TIME BONUS", 2.4);
+      setTimeout(() => {
+        if (state.mode !== "between") return;
+        newLevel(state.level + 1);
+        state.mode = "play";
+        showBanner("LEVEL " + state.level + " — FASTER CATS, MEANER CROWS", 2.4);
+      }, 2400);
+    }
+  }
+
+  // --- particles / floaters ---
+  particles.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * dt; });
+  particles = particles.filter(p => p.t < p.life);
+  floaters.forEach(f => { f.t += dt; f.y -= 34 * dt; });
+  floaters = floaters.filter(f => f.t < 1.1);
+}
+
+// ---------- attract mode: AI turtle wanders and demos the loop ----------
+function updateAttract(dt) {
+  const w = state.world;
+  state.attractT += dt;
+  // pick a wander target, favour grass patches for a hiding demo
+  if (!turtle.tx || dist2(turtle.x, turtle.y, turtle.tx, turtle.ty) < 24 * 24 || Math.random() < dt * 0.1) {
+    if (Math.random() < 0.45 && w.grass.length) {
+      const g = w.grass[(Math.random() * w.grass.length) | 0];
+      turtle.tx = g.x + rand(-g.r * 0.4, g.r * 0.4);
+      turtle.ty = g.y + rand(-g.r * 0.4, g.r * 0.4);
+    } else {
+      turtle.tx = rand(60, W - 60); turtle.ty = rand(170, H - 60);
+    }
+  }
+  const a = Math.atan2(turtle.ty - turtle.y, turtle.tx - turtle.x);
+  const sp = 70;
+  turtle.vx = lerp(turtle.vx, Math.cos(a) * sp, 1 - Math.pow(0.01, dt));
+  turtle.vy = lerp(turtle.vy, Math.sin(a) * sp, 1 - Math.pow(0.01, dt));
+  turtle.x = clamp(turtle.x + turtle.vx * dt, 18, W - 18);
+  turtle.y = clamp(turtle.y + turtle.vy * dt, 140, H - 22);
+  if (Math.abs(turtle.vx) > 4) turtle.dir = turtle.vx > 0 ? 1 : -1;
+  turtle.walk += Math.hypot(turtle.vx, turtle.vy) * dt * 0.09;
+  turtle.hidden = w.grass.some(g => dist2(turtle.x, turtle.y, g.x, g.y) < g.r * g.r * 0.72);
+
+  // cats roam slowly
+  cats.forEach(cat => {
+    cat.t -= dt;
+    let tx = cat.tx, ty = cat.ty;
+    if (dist2(cat.x, cat.y, tx, ty) < 20 * 20 || cat.t <= 0) {
+      cat.tx = rand(80, W - 80); cat.ty = rand(190, H - 80); cat.t = rand(3, 6);
+      tx = cat.tx; ty = cat.ty;
+    }
+    const ang = Math.atan2(ty - cat.y, tx - cat.x), sp2 = w.catSpeed * 0.5;
+    cat.vx = lerp(cat.vx, Math.cos(ang) * sp2, 1 - Math.pow(0.01, dt));
+    cat.vy = lerp(cat.vy, Math.sin(ang) * sp2, 1 - Math.pow(0.01, dt));
+    cat.x = clamp(cat.x + cat.vx * dt, 20, W - 20);
+    cat.y = clamp(cat.y + cat.vy * dt, 160, H - 20);
+    if (Math.abs(cat.vx) > 4) cat.dir = cat.vx > 0 ? 1 : -1;
+  });
+
+  // decorative crow flyby every so often
+  state.crowTimer -= dt;
+  if (state.crowTimer <= 0 && crows.length === 0) {
+    state.crowTimer = rand(6, 10);
+    const fromLeft = Math.random() < 0.5;
+    crows.push({ x: fromLeft ? -40 : W + 40, y: rand(-40, 40), tx: rand(W * 0.2, W * 0.8), ty: H + 100, phase: "dive", flap: 0 });
+  }
+  crows.forEach(cr => {
+    cr.flap += dt * 18;
+    const dx = cr.tx - cr.x, dy = cr.ty - cr.y, d = Math.hypot(dx, dy) || 1;
+    cr.x += dx / d * 260 * dt; cr.y += dy / d * 260 * dt;
+  });
+  crows = crows.filter(cr => cr.y < H + 60);
+
+  particles.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * dt; });
+  particles = particles.filter(p => p.t < p.life);
+}
+// ---------- drawing ----------
+function drawBackground(time) {
+  const w = state.world;
+  // sky strip + garden gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, 140);
+  sky.addColorStop(0, "#bfe3f2"); sky.addColorStop(1, "#a5d6a7");
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 140);
+  const lawn = ctx.createLinearGradient(0, 130, 0, H);
+  lawn.addColorStop(0, "#69b45d"); lawn.addColorStop(1, "#4c9445");
+  ctx.fillStyle = lawn; ctx.fillRect(0, 130, W, H - 130);
+  // mow stripes
+  ctx.fillStyle = "rgba(255,255,255,0.045)";
+  for (let x = 0; x < W; x += 120) ctx.fillRect(x, 130, 60, H - 130);
+  // fence
+  ctx.fillStyle = "#8d6e4f";
+  ctx.fillRect(0, 118, W, 14);
+  for (let x = 8; x < W; x += 46) { ctx.fillRect(x, 96, 10, 44); }
+  // little sun
+  ctx.fillStyle = "rgba(255,236,150,0.9)";
+  ctx.beginPath(); ctx.arc(W - 90, 48, 26 + Math.sin(time) * 2, 0, 7); ctx.fill();
+  // flowers
+  w.flowers.forEach(f => {
+    ctx.fillStyle = f.c;
+    for (let i = 0; i < 5; i++) {
+      const a = i / 5 * Math.PI * 2 + time * 0.2;
+      ctx.beginPath(); ctx.arc(f.x + Math.cos(a) * f.r, f.y + Math.sin(a) * f.r, f.r * 0.8, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = "#fff3b0";
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 0.7, 0, 7); ctx.fill();
+  });
+  // rocks
+  w.rocks.forEach(r => {
+    ctx.fillStyle = "#9aa3a8";
+    ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r, r.r * 0.72, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#b8c0c4";
+    ctx.beginPath(); ctx.ellipse(r.x - r.r * 0.25, r.y - r.r * 0.25, r.r * 0.5, r.r * 0.34, 0, 0, 7); ctx.fill();
+  });
+  // veggie beds
+  w.beds.forEach(b => {
+    ctx.fillStyle = "#6d4c2f";
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = "#8d6e4f"; ctx.lineWidth = 4;
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = "rgba(0,0,0,0.15)";
+    for (let i = 0; i < b.w; i += 14) ctx.fillRect(b.x + i, b.y + 6, 7, b.h - 12);
+  });
+  // lettuce
+  w.lettuce.forEach(l => {
+    if (l.taken) return;
+    const bob = Math.sin(time * 2.4 + l.x) * 2;
+    ctx.fillStyle = "#3e8e3e";
+    ctx.beginPath(); ctx.arc(l.x, l.y + bob, 13, 0, 7); ctx.fill();
+    ctx.fillStyle = "#7ed957";
+    ctx.beginPath(); ctx.arc(l.x - 5, l.y - 4 + bob, 8, 0, 7); ctx.arc(l.x + 5, l.y - 3 + bob, 8, 0, 7); ctx.fill();
+    ctx.fillStyle = "#a8e878";
+    ctx.beginPath(); ctx.arc(l.x, l.y - 8 + bob, 6, 0, 7); ctx.fill();
+  });
+  // turtle house
+  const hs = w.house;
+  ctx.fillStyle = "#a1663c";
+  ctx.fillRect(hs.x - 44, hs.y - 26, 88, 56);
+  ctx.fillStyle = "#7c4a28";
+  ctx.beginPath(); ctx.moveTo(hs.x - 54, hs.y - 26); ctx.lineTo(hs.x, hs.y - 58); ctx.lineTo(hs.x + 54, hs.y - 26); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#3e2716";
+  ctx.beginPath(); ctx.arc(hs.x, hs.y + 16, 17, Math.PI, 0); ctx.rect(hs.x - 17, hs.y + 16, 34, 14); ctx.fill();
+  ctx.fillStyle = "#ffd166";
+  ctx.font = "12px monospace"; ctx.textAlign = "center";
+  ctx.fillText("HOME", hs.x, hs.y - 34);
+  if (state.world.lettuce.every(l => l.taken)) {
+    ctx.strokeStyle = "rgba(255,209,102," + (0.5 + Math.sin(state.homeGlow) * 0.4) + ")";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(hs.x, hs.y + 20, 46 + Math.sin(state.homeGlow) * 5, 0, 7); ctx.stroke();
+  }
+}
+
+function drawGrassPatches(time) {
+  state.world.grass.forEach(g => {
+    ctx.fillStyle = "rgba(38,92,40,0.85)";
+    ctx.beginPath(); ctx.ellipse(g.x, g.y, g.r, g.r * 0.62, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#2f7a33"; ctx.lineWidth = 3;
+    for (let i = 0; i < 14; i++) {
+      const a = i / 14 * Math.PI * 2;
+      const bx = g.x + Math.cos(a) * g.r * 0.8;
+      const by = g.y + Math.sin(a) * g.r * 0.5;
+      const sway = Math.sin(time * 2 + g.sway + i) * 4;
+      ctx.beginPath(); ctx.moveTo(bx, by + 8);
+      ctx.quadraticCurveTo(bx + sway, by - 14, bx + sway * 1.6, by - 26);
+      ctx.stroke();
+    }
+  });
+}
+function drawTurtle(time) {
+  const t = turtle;
+  const blink = state.invuln > 0 && Math.floor(time * 10) % 2 === 0;
+  ctx.save();
+  ctx.translate(t.x, t.y);
+  ctx.globalAlpha = blink ? 0.35 : 1;
+  // shadow
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.beginPath(); ctx.ellipse(0, 12, 20, 7, 0, 0, 7); ctx.fill();
+  ctx.scale(t.dir, 1);
+  // legs (waddle)
+  const wig = Math.sin(t.walk * 6) * 3;
+  ctx.fillStyle = "#7dae5a";
+  ctx.fillRect(-14, 6 + wig, 7, 8); ctx.fillRect(6, 6 - wig, 7, 8);
+  // tail
+  ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(-25, 4); ctx.lineTo(-17, 6); ctx.closePath(); ctx.fill();
+  // head
+  const bob = Math.sin(t.walk * 6) * 1.5;
+  ctx.beginPath(); ctx.arc(20, -2 + bob, 8, 0, 7); ctx.fill();
+  ctx.fillStyle = "#22331a";
+  ctx.beginPath(); ctx.arc(23, -4 + bob, 1.8, 0, 7); ctx.fill();
+  // shell
+  ctx.fillStyle = "#8a5a2b";
+  ctx.beginPath(); ctx.ellipse(0, 0, 20, 14, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#a9743c";
+  ctx.beginPath(); ctx.ellipse(0, -2, 15, 9, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#6d4520"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(0, -2, 8, 5, 0, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-15, -2); ctx.lineTo(-8, -2); ctx.moveTo(15, -2); ctx.lineTo(8, -2);
+  ctx.moveTo(-11, -8); ctx.lineTo(-6, -5); ctx.moveTo(11, -8); ctx.lineTo(6, -5); ctx.stroke();
+  ctx.restore();
+  // the famous flower marker — always visible, even in grass
+  drawFlowerMarker(t.x, t.y - 12, time, t.hidden);
+  ctx.globalAlpha = 1;
+}
+
+function drawFlowerMarker(x, y, time, dim) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha = dim ? 0.75 : 1;
+  const sway = Math.sin(time * 3) * 2;
+  ctx.strokeStyle = "#3f9b3f"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, 12); ctx.quadraticCurveTo(sway, 0, sway, -14); ctx.stroke();
+  ctx.fillStyle = "#4caf50";
+  ctx.beginPath(); ctx.ellipse(sway * 0.5 - 4, 2, 5, 2.4, -0.6, 0, 7); ctx.fill();
+  ctx.translate(sway, -16);
+  ctx.fillStyle = "#ff7eb3";
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2 + time * 0.4;
+    ctx.beginPath(); ctx.ellipse(Math.cos(a) * 6, Math.sin(a) * 6, 4.4, 3, a, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = "#ffd54f";
+  ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, 7); ctx.fill();
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+function drawCats(time) {
+  cats.forEach(cat => {
+    ctx.save();
+    ctx.translate(cat.x, cat.y);
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    ctx.beginPath(); ctx.ellipse(0, 14, 20, 6, 0, 0, 7); ctx.fill();
+    ctx.scale(cat.dir, 1);
+    const pounce = cat.mode === "pounce";
+    const stretch = pounce ? 1.25 : 1;
+    ctx.strokeStyle = "#5d4037"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-16, 2);
+    ctx.quadraticCurveTo(-28, -6 + Math.sin(time * 5) * 4, -26, -16 + Math.sin(time * 5) * 3); ctx.stroke();
+    ctx.fillStyle = "#6d4c41";
+    ctx.beginPath(); ctx.ellipse(0, 4, 18 * stretch, 10, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(16 * stretch, -4, 9, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(10 * stretch, -10); ctx.lineTo(12 * stretch, -18); ctx.lineTo(16 * stretch, -11); ctx.closePath();
+    ctx.moveTo(18 * stretch, -11); ctx.lineTo(22 * stretch, -18); ctx.lineTo(24 * stretch, -10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = pounce ? "#ff5252" : "#ffe082";
+    ctx.beginPath(); ctx.arc(18 * stretch, -5, 2.2, 0, 7); ctx.arc(13 * stretch, -5, 2.2, 0, 7); ctx.fill();
+    ctx.restore();
+    if (pounce) {
+      ctx.fillStyle = "#ff5252"; ctx.font = "bold 20px monospace"; ctx.textAlign = "center";
+      ctx.fillText("!", cat.x, cat.y - 26);
+    }
+  });
+}
+function drawCrows(time) {
+  crows.forEach(cr => {
+    if (cr.phase === "dive") {
+      const r = 34 * clamp(1 - Math.hypot(cr.tx - cr.x, cr.ty - cr.y) / 500, 0.25, 1);
+      ctx.strokeStyle = "rgba(255,80,80,0.8)"; ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.arc(cr.tx, cr.ty, r + 8, time * 2, time * 2 + Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(0,0,0,0.25)";
+      ctx.beginPath(); ctx.ellipse(cr.tx, cr.ty, r, r * 0.45, 0, 0, 7); ctx.fill();
+    }
+    ctx.save();
+    ctx.translate(cr.x, cr.y);
+    const flap = Math.sin(cr.flap) * 12;
+    ctx.fillStyle = "#2b2b33";
+    ctx.beginPath(); ctx.ellipse(0, 0, 14, 7, 0, 0, 7); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-4, 0); ctx.quadraticCurveTo(-16, -10 - flap, -26, -4 - flap);
+    ctx.quadraticCurveTo(-14, 2, -4, 3); ctx.closePath();
+    ctx.moveTo(4, 0); ctx.quadraticCurveTo(16, -10 - flap, 26, -4 - flap);
+    ctx.quadraticCurveTo(14, 2, 4, 3); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(12, -3, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#f9a825";
+    ctx.beginPath(); ctx.moveTo(16, -3); ctx.lineTo(23, -1); ctx.lineTo(16, 0); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  });
+}
+
+function drawMowers() {
+  state.world.mowers.forEach(m => {
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.beginPath(); ctx.ellipse(0, 26, 30, 8, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#d84343";
+    ctx.fillRect(-26, -22, 52, 44);
+    ctx.fillStyle = "#a32e2e";
+    ctx.fillRect(-26, -22, 52, 10);
+    ctx.fillStyle = "#333";
+    ctx.fillRect(-30, 16, 60, 8);
+    ctx.fillStyle = "#eee";
+    ctx.font = "10px monospace"; ctx.textAlign = "center";
+    ctx.fillText("MOW", 0, 4);
+    ctx.restore();
+  });
+}
+
+function drawEffects() {
+  particles.forEach(p => {
+    ctx.globalAlpha = 1 - p.t / p.life;
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  floaters.forEach(f => {
+    ctx.globalAlpha = 1 - f.t / 1.1;
+    ctx.fillStyle = f.color;
+    ctx.font = "bold 15px monospace"; ctx.textAlign = "center";
+    ctx.fillText(f.text, f.x, f.y);
+  });
+  ctx.globalAlpha = 1;
+  if (turtle.hidden && state.mode === "play") {
+    ctx.fillStyle = "rgba(212,243,107,0.9)";
+    ctx.font = "bold 13px monospace"; ctx.textAlign = "center";
+    ctx.fillText("HIDDEN", turtle.x, turtle.y - 46);
+  }
+}
+
+function drawHUD() {
+  const w = state.world;
+  heartsEl.textContent = "♥".repeat(Math.max(0, state.lives)) + "♡".repeat(Math.max(0, 3 - state.lives));
+  const left = w.lettuce.filter(l => !l.taken).length;
+  lettuceEl.textContent = left === 0 ? "GO HOME! ↑" : "LETTUCE " + (w.lettuce.length - left) + "/" + w.lettuce.length;
+  levelEl.textContent = "LEVEL " + state.level;
+  timeEl.textContent = "TIME " + Math.max(0, Math.ceil(state.time));
+  scoreEl.textContent = "SCORE " + state.score;
+  staminaEl.style.width = Math.round(turtle.stamina * 100) + "%";
+}
+// ---------- main loop ----------
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  const time = now / 1000;
+
+  if (state.bannerT > 0) { state.bannerT -= dt; if (state.bannerT <= 0) hideBanner(); }
+  if (state.shake > 0) state.shake = Math.max(0, state.shake - dt);
+
+  if (state.mode === "play") updatePlay(dt);
+  else if (state.mode === "attract") updateAttract(dt);
+  else if (state.mode === "between") {
+    // let particles settle during the level-clear pause
+    particles.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * dt; });
+    particles = particles.filter(p => p.t < p.life);
+  }
+
+  ctx.save();
+  if (state.shake > 0) ctx.translate(rand(-1, 1) * state.shake * 14, rand(-1, 1) * state.shake * 14);
+  drawBackground(time);
+  drawGrassPatches(time);
+  drawMowers();
+  drawCats(time);
+  drawTurtle(time);
+  drawCrows(time);
+  drawEffects();
+  ctx.restore();
+
+  if (state.mode === "play" || state.mode === "between") drawHUD();
+  requestAnimationFrame(frame);
+}
+
+// boot into attract mode
+state.world = genWorld(1);
+resetEntities();
+state.mode = "attract";
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
