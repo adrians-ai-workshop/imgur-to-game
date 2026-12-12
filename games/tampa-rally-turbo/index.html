@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tampa Bay Rally // Turbo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Race HUD overlay -->
+  <div id="hud" hidden>
+    <div id="hud-top">
+      <div id="hud-pos" class="hud-chip">P8/8</div>
+      <div id="hud-center">
+        <div id="hud-clock">0:00.0</div>
+        <div id="hud-place"><span id="hud-district">MANATEE COAST</span><span id="hud-road">I-275 N</span></div>
+      </div>
+      <div id="hud-speed" class="hud-chip">
+        <span id="hud-mph">0</span><small>MPH</small><span id="hud-gear">N</span>
+      </div>
+    </div>
+    <div id="hud-bottom">
+      <div id="hud-nitro-box">
+        <div id="hud-nitro-label">NITRO</div>
+        <div id="hud-nitro-track"><div id="hud-nitro-fill"></div></div>
+        <div id="hud-draft" hidden>DRAFT</div>
+      </div>
+      <canvas id="minimap" width="184" height="184"></canvas>
+    </div>
+  </div>
+
+  <!-- Attract / title screen -->
+  <div id="title-screen">
+    <div id="title-box">
+      <p id="title-kicker">ARCADE RACING PRESENTS</p>
+      <h1>TAMPA BAY RALLY<span>//</span>TURBO</h1>
+      <p id="title-sub">ONE LAP. EIGHT CARS. THE WHOLE BAY LOOP.<br>SUNSHINE SKYWAY TO MALFUNCTION JUNCTION AND BACK.</p>
+      <button id="start-btn" type="button">START RACE</button>
+      <p id="best-line"></p>
+      <div id="ctrl-legend">
+        <span><b>ENTER</b> start</span><span><b>W/&uarr;</b> throttle</span><span><b>S/&darr;</b> brake</span>
+        <span><b>A D / &larr; &rarr;</b> steer</span><span><b>SPACE</b> nitro</span><span><b>C</b> camera</span>
+        <span><b>P</b> pause</span><span><b>R</b> restart</span><span><b>B</b> music</span><span><b>M</b> mute</span>
+        <span><b>F</b> fullscreen</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="countdown" hidden>3</div>
+
+  <div id="pause-screen" hidden>
+    <div class="panel">
+      <h2>PAUSED</h2>
+      <button id="resume-btn" type="button">RESUME</button>
+      <p class="hint">P or ENTER to resume &middot; R to restart</p>
+    </div>
+  </div>
+
+  <div id="finish-screen" hidden>
+    <div class="panel">
+      <h2>RACE COMPLETE</h2>
+      <div id="finish-body"></div>
+      <button id="restart-btn" type="button">RACE AGAIN</button>
+      <p class="hint">R or ENTER to restart</p>
+    </div>
+  </div>
+
+  <button id="fs-btn" type="button" title="Fullscreen (F)">FULLSCREEN</button>
+
+  <div id="fatal" hidden><div class="panel"><h2>ENGINE TROUBLE</h2><pre></pre></div></div>
+
+  <script>
+    // Watchdog: ES modules need an http origin. If the game never boots,
+    // explain how to serve it instead of leaving a blank canvas.
+    setTimeout(function () {
+      if (!window.__TBR_BOOTED) {
+        var el = document.getElementById("fatal");
+        if (el && el.hidden) {
+          el.hidden = false;
+          el.querySelector("pre").textContent =
+            "The game did not start. This page uses ES modules and must be served over HTTP.\n" +
+            "Run:  powershell -ExecutionPolicy Bypass -File serve.ps1\n" +
+            "then open the printed http://localhost address.";
+        }
+      }
+    }, 9000);
+  </script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

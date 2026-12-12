@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jade Dragon - Fortune Reels</title>
+  <link rel="stylesheet" href="game.css">
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="metal">
+        <stop stop-color="#a64500"/><stop offset=".18" stop-color="#ffbe13"/><stop offset=".31" stop-color="#fffec1"/>
+        <stop offset=".51" stop-color="#ffd32f"/><stop offset=".8" stop-color="#d45a04"/><stop offset="1" stop-color="#fff16c"/>
+      </linearGradient>
+      <radialGradient id="nugget" cx=".36" cy=".22" r=".71">
+        <stop stop-color="white"/><stop offset=".28" stop-color="#fff45c"/><stop offset=".68" stop-color="#ff9d00"/><stop offset="1" stop-color="#9a3606"/>
+      </radialGradient>
+      <linearGradient id="pink" x2=".22" y2="1">
+        <stop stop-color="#fff"/><stop offset=".35" stop-color="#ffd3f3"/>
+        <stop offset=".66" stop-color="#ff74ac"/><stop offset="1" stop-color="#a00052"/>
+      </linearGradient>
+      <path id="petal" fill="url(#pink)" stroke="#fff2dc" stroke-width="2" d="M100 125Q45 78 100 10Q155 78 100 125Z"/>
+      <g id="petals">
+        <use href="#petal" transform="rotate(73 100 125) scale(1 .83) translate(0 26)"/>
+        <use href="#petal" transform="rotate(48 100 125)"/>
+        <use href="#petal" transform="rotate(25 100 125)"/>
+        <use href="#petal" transform="rotate(91 100 125) scale(.78 .72) translate(28 49)"/>
+      </g>
+      <symbol id="lotus" viewBox="0 0 200 170">
+        <ellipse fill="#028461" stroke="#39dd97" stroke-width="3" cx="100" cy="138" rx="91" ry="19"/>
+        <use href="#petals"/><use href="#petals" transform="translate(200) scale(-1 1)"/>
+        <use href="#petal"/>
+        <ellipse cx="100" cy="114" rx="41" ry="19" fill="url(#nugget)" stroke="#fff297" stroke-width="3"/>
+        <use href="#petal" transform="translate(100 148) rotate(56) scale(.71 .65) translate(-100 -125)"/>
+        <use href="#petal" transform="translate(100 148) rotate(-56) scale(.71 .65) translate(-100 -125)"/>
+        <use href="#petal" transform="translate(100 153) scale(.66 .52) translate(-100 -125)"/>
+      </symbol>
+      <symbol id="ingot" viewBox="0 0 200 170">
+        <g stroke="#ffea72" stroke-width="3">
+          <path fill="url(#metal)" d="M7 47H193L157 137Q100 165 43 137Z"/>
+          <ellipse cx="100" cy="55" rx="94" ry="36" fill="url(#foil)"/>
+          <ellipse cx="100" cy="55" rx="81" ry="25" fill="#b34100"/>
+          <path d="M44 72C41 -9 159 -9 156 72Q100 89 44 72Z" fill="url(#nugget)"/>
+          <path d="M36 101Q100 123 164 101M46 128Q100 149 154 128" fill="none"/>
+          <circle cx="100" cy="122" r="23" fill="url(#nugget)"/>
+          <path fill="#913409" d="M91 113H109V131H91Z"/>
+        </g>
+        <path fill="white" d="M44 38L48 64L75 70L48 74L44 101L40 74L14 70L40 65Z"/>
+      </symbol>
+    </defs>
+  </svg>
+  <div id="scenery" aria-hidden="true">
+    <div class="lanterns"><i></i><i></i><i></i></div>
+    <div class="lanterns right"><i></i><i></i><i></i></div>
+    <div id="embers"></div>
+  </div>
+  <main>
+    <section id="intro">
+      <div class="crest">
+        <div class="moon"></div>
+        <img class="guardian" src="dragon.svg" alt="">
+        <h1 aria-label="Jade Dragon: Fortune Reels">
+          <svg viewBox="0 0 1100 230" aria-hidden="true">
+            <defs>
+              <linearGradient id="foil" x2="0" y2="1">
+                <stop stop-color="#fffed2"/><stop offset=".23" stop-color="#fff399"/>
+                <stop offset=".46" stop-color="#ffcb41"/><stop offset=".5" stop-color="#ef8414"/>
+                <stop offset=".75" stop-color="#ffbd27"/><stop offset="1" stop-color="#fff5a0"/>
+              </linearGradient>
+              <text id="title" x="550" y="150" textLength="1040" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="146">JADE DRAGON</text>
+              <path id="flourish" d="M0 0L-15 -8L-28 -2L-264 0L-28 2L-15 8ZM-42 -5Q-104 -27 -172 -7Q-105 -20 -72 -6Z"/>
+            </defs>
+            <g stroke-linejoin="round">
+              <use href="#title" y="8" stroke="#170b0b" stroke-width="20"/>
+              <use href="#title" y="6" stroke="#ad4913" stroke-width="13"/>
+              <use href="#title" stroke="#612100" stroke-width="10"/>
+              <use href="#title" fill="url(#foil)" stroke="#fff3a5" stroke-width="3"/>
+            </g>
+            <g fill="#ffdc78">
+              <use href="#flourish" transform="translate(320 205)"/>
+              <use href="#flourish" transform="translate(780 205) scale(-1 1)"/>
+              <text x="556" y="216" font-family="Georgia,serif" font-size="30" font-weight="bold" letter-spacing="10" text-anchor="middle">FORTUNE REELS</text>
+            </g>
+          </svg>
+          <i class="glint"></i><i class="glint"></i>
+        </h1>
+      </div>
+      <button class="ruby" id="start">Start Game</button>
+      <p>5,000 play credits</p>
+    </section>
+    <section id="machine" hidden aria-label="Jade Dragon reels">
+      <header id="meters">
+        <div class="grand">Grand<b></b></div>
+        <div class="major">Major<b></b></div>
+        <img src="dragon.svg" alt="Jade Dragon">
+        <div class="minor">Minor<b></b></div>
+        <div class="mini">Mini<b></b></div>
+      </header>
+      <div class="frame">
+        <div id="reels" role="img" aria-label="Five reels"></div>
+        <svg id="lines" viewBox="0 0 500 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="celebrate" hidden></div>
+      </div>
+      <div id="message" role="status"></div>
+      <footer>
+        <div id="balance">Credits<b></b></div>
+        <div id="stake">
+          <button id="down" aria-label="Decrease bet">&minus;</button>
+          <div>Bet<b></b></div>
+          <button id="up" aria-label="Increase bet">+</button>
+        </div>
+        <div id="win">Win<b></b></div>
+        <button id="spin" class="ruby">Spin</button>
+      </footer>
+    </section>
+    <nav>
+      <button id="info" aria-label="How to play" title="How to play">i</button>
+      <button id="sound" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="currentColor" d="M3 11H9L17 4V28L9 21H3Z"/>
+          <path class="on" d="M21 11Q26 16 21 21M25 6Q34 16 25 26"/>
+          <path class="off" d="M21 12L29 20M29 12L21 20"/>
+        </svg>
+      </button>
+    </nav>
+  </main>
+  <dialog aria-labelledby="help">
+    <form method="dialog"><button aria-label="Close">&times;</button></form>
+    <h2 id="help">Fortune Reels</h2>
+    <p>Choose your bet with &minus; and +. Spin with the button or Space. Press again to stop the reels early. All credits are for play only.</p>
+    <h3>Dragon Pearls</h3>
+    <p>Land <strong>6 or more red pearls</strong> anywhere to lock them and start 3 free respins. Each new pearl resets the counter to 3. Fill all 15 spots for the Grand jackpot!</p>
+    <p>When the board fills or respins run out, collect every pearl, including any Mini, Minor or Major shown. Pearl values and jackpots scale with your bet.</p>
+    <h3>Line wins</h3>
+    <p>Match 3 or more symbols from the left on any of 20 lines. Dragons are wild and can also win on their own. Only the highest win per line pays. Values below are credits at the current total bet.</p>
+    <table>
+      <thead><tr><th>Symbol</th><th>3</th><th>4</th><th>5</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div id="patterns"></div>
+  </dialog>
+</body>
+</html>

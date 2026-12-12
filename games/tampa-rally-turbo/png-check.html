@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>png check</title></head>
+<body>
+<pre id="out">analyzing...</pre>
+<script>
+  // Loads the screenshot captured from the attract screen and reports
+  // whether it contains a real rendered scene (color variance) or is blank.
+  fetch("_shot.png").then(async (r) => {
+    const blob = await r.blob();
+    const bmp = await createImageBitmap(blob);
+    const cv = document.createElement("canvas");
+    cv.width = 96; cv.height = 54;
+    const g = cv.getContext("2d");
+    g.drawImage(bmp, 0, 0, 96, 54);
+    const d = g.getImageData(0, 0, 96, 54).data;
+    const seen = new Set();
+    let sum = 0, sum2 = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      sum += lum; sum2 += lum * lum; n++;
+      seen.add((d[i] >> 4) + "," + (d[i + 1] >> 4) + "," + (d[i + 2] >> 4));
+    }
+    const mean = sum / n;
+    const sd = Math.sqrt(Math.max(0, sum2 / n - mean * mean));
+    const ok = seen.size > 40 && sd > 12;
+    document.getElementById("out").textContent =
+      "size " + bmp.width + "x" + bmp.height +
+      "\ndistinct colors(4-bit): " + seen.size +
+      "\nluminance mean " + mean.toFixed(1) + " sd " + sd.toFixed(1) +
+      "\n\n" + (ok ? "RENDER OK - not blank" : "RENDER SUSPECT - possibly blank");
+    document.title = ok ? "PASS" : "FAIL";
+    window.__SHOT_DONE = true;
+  }).catch((e) => {
+    document.getElementById("out").textContent = "ERROR " + e.message;
+    document.title = "FAIL";
+    window.__SHOT_DONE = true;
+  });
+</script>
+</body>
+</html>

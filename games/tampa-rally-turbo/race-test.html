@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>race test</title>
+  <style>body { background:#111; color:#eee; font-family:Consolas,monospace; } #app { position:fixed; inset:0; } pre { position:fixed; left:0; bottom:0; z-index:99; background:rgba(0,0,0,.6); margin:0; padding:4px; font-size:10px; }</style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="hud" hidden>
+    <div id="hud-top">
+      <div id="hud-pos" class="hud-chip">P8/8</div>
+      <div id="hud-center">
+        <div id="hud-clock">0:00.0</div>
+        <div id="hud-place"><span id="hud-district">-</span><span id="hud-road">-</span></div>
+      </div>
+      <div id="hud-speed" class="hud-chip"><span id="hud-mph">0</span><small>MPH</small><span id="hud-gear">N</span></div>
+    </div>
+    <div id="hud-bottom">
+      <div id="hud-nitro-box">
+        <div id="hud-nitro-label">NITRO</div>
+        <div id="hud-nitro-track"><div id="hud-nitro-fill"></div></div>
+        <div id="hud-draft" hidden>DRAFT</div>
+      </div>
+      <canvas id="minimap" width="184" height="184"></canvas>
+    </div>
+  </div>
+  <div id="title-screen"><div id="title-box"><button id="start-btn" type="button">START</button><p id="best-line"></p></div></div>
+  <div id="countdown" hidden>3</div>
+  <div id="pause-screen" hidden><div class="panel"><button id="resume-btn" type="button">R</button></div></div>
+  <div id="finish-screen" hidden><div class="panel"><div id="finish-body"></div><button id="restart-btn" type="button">A</button></div></div>
+  <button id="fs-btn" type="button">F</button>
+  <div id="fatal" hidden><div class="panel"><pre></pre></div></div>
+  <pre id="out"></pre>
+  <script type="module" src="src/main.js"></script>
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const out = [];
+    const t0 = Date.now();
+    const now = () => ((Date.now() - t0) / 1000).toFixed(1) + "s";
+    const key = (code, type = "keydown") =>
+      window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
+    window.addEventListener("error", (e) => out.push(now() + " PAGEERROR " + e.message));
+    let failed = false;
+    const fail = (m) => { failed = true; out.push(now() + " FAIL " + m); };
+
+    let phase = 0, heldSteer = "", lastBeat = 0, done = false, spaceHeld = false;
+    let lastProgress = 0, stuckT = 0, pauseTested = false, restarted = false;
+    let lastLap = -2, maxMph = 0;
+    const districts = new Set();
+
+    function steer(p, T) {
+      // Aim for the inside of the upcoming curve, like a real racing line.
+      const look = T.track.sampleAt(p.s + 40 + p.speed * 0.7, {});
+      const k = look.curv;
+      const target = Math.max(-2.8, Math.min(2.8, -Math.sign(k) * Math.min(2.8, Math.abs(k) * 1100)));
+      const want = p.lat > target + 0.25 ? "KeyA" : p.lat < target - 0.25 ? "KeyD" : "";
+      if (want === heldSteer) return;
+      if (heldSteer) key(heldSteer, "keyup");
+      if (want) key(want);
+      heldSteer = want;
+    }
+    function manageBoost(p, T) {
+      const look = T.track.sampleAt(p.s + 60 + p.speed, {});
+      const straight = Math.abs(look.curv) < 0.0013;
+      if (!spaceHeld && straight && p.nitro > 50 && p.speed > 40) { key("Space"); spaceHeld = true; }
+      else if (spaceHeld && (p.nitro < 10 || !straight)) { key("Space", "keyup"); spaceHeld = false; }
+    }
+
+    setInterval(() => {
+      if (done) return;
+      try {
+      const vt = (Date.now() - t0) / 1000;
+      if (vt - lastBeat > 30) {
+        lastBeat = vt;
+        out.push(now() + " beat state=" + (window.__TBR ? window.__TBR.state() : "?"));
+      }
+      if (vt > 620) { fail("virtual time budget exhausted"); return finish(); }
+      const T = window.__TBR;
+      if (!T) return;
+      const st = T.state();
+      const p = T.cars[0];
+      const seg = T.track.sampleAt(p.s, {}).seg;
+      districts.add(seg.district);
+      if (p.speed * 2.23694 > maxMph) maxMph = p.speed * 2.23694;
+
+      if (phase === 0) {
+        if (st !== "ATTRACT") { fail("expected ATTRACT, got " + st); return finish(); }
+        out.push(now() + " attract ok; track " + (T.track.length / 1000).toFixed(2) + " km; starting race");
+        key("Enter");
+        phase = 1;
+      } else if (phase === 1) {
+        if (st === "COUNTDOWN") return;
+        if (st === "RACE") {
+          key("KeyW");
+          out.push(now() + " RACE begun; holding throttle");
+          phase = 2;
+        } else { fail("expected RACE, got " + st); return finish(); }
+      } else if (phase === 2) {
+        steer(p, T);
+        manageBoost(p, T);
+        if (p.lap !== lastLap) {
+          lastLap = p.lap;
+          out.push(now() + " lap " + p.lap + " progress=" + (p.progress / 1000).toFixed(2) + "km place=P" + p.place + " mph=" + Math.round(p.speed * 2.23694));
+        }
+        // stuck detection
+        if (Math.abs(p.progress - lastProgress) < 0.5) { stuckT += 0.05; } else { stuckT = 0; }
+        lastProgress = p.progress;
+        if (stuckT > 45) { fail("car stuck at " + (p.progress / 1000).toFixed(2) + "km"); return finish(); }
+        // pause/resume check once past 30% of the lap
+        if (!pauseTested && p.progress > T.track.length * 0.3) {
+          pauseTested = true;
+          key("KeyP");
+          if (T.state() !== "PAUSED" || $("pause-screen").hidden) { fail("pause did not engage"); return finish(); }
+          key("KeyP");
+          if (T.state() !== "RACE") { fail("resume did not work"); return finish(); }
+          out.push(now() + " pause/resume ok at " + (p.progress / 1000).toFixed(2) + "km");
+        }
+        if (p.finished) {
+          out.push(now() + " FINISHED place=P" + p.place + " time=" + p.finishTime.toFixed(1) + "s maxMph=" + Math.round(maxMph));
+          for (const c of T.cars) {
+            out.push("  " + (c.isPlayer ? "PLAYER" : "AI   ") + " P" + c.place +
+              (c.finished ? " finished " + c.finishTime.toFixed(1) + "s" : " racing, at " + (c.progress / 1000).toFixed(1) + "km"));
+          }
+          out.push("districts seen: " + [...districts].join(", "));
+          if (districts.size < 8) fail("only " + districts.size + " districts seen");
+          key("KeyR");
+          if (T.state() !== "COUNTDOWN") { fail("restart did not engage"); return finish(); }
+          out.push(now() + " restart ok; letting second race run");
+          restarted = true;
+          phase = 3;
+          lastLap = -2;
+          stuckT = 0;
+        }
+      } else if (phase === 3) {
+        steer(p, T);
+        manageBoost(p, T);
+        if (st === "COUNTDOWN") return;
+        if (st === "RACE" && p.progress > 400) {
+          out.push(now() + " second race running again (progress " + (p.progress / 1000).toFixed(2) + "km)");
+          return finish();
+        }
+      }
+      $("out").textContent = out.join("\n");
+      } catch (e) {
+        fail("driver exception: " + (e && e.message));
+        finish();
+      }
+    }, 50);
+
+    function finish() {
+      done = true;
+      key("KeyW", "keyup"); key("Space", "keyup");
+      if (heldSteer) key(heldSteer, "keyup");
+      $("out").textContent = out.join("\n") + "\n\n" + (failed ? "TEST FAILED" : "TEST PASSED");
+      document.title = failed ? "FAIL" : "PASS";
+      window.__TBR_TEST_DONE = true;
+    }
+  </script>
+</body>
+</html>
