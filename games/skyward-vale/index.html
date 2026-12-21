@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Skyward Vale</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <div id="hud" class="hidden" aria-hidden="true">
+    <div class="hud-left">
+      <div id="hearts" class="hearts"></div>
+      <div id="combo" class="combo"></div>
+    </div>
+    <div class="hud-right">
+      <div id="score" class="score">0</div>
+      <div id="distance" class="distance">0 m</div>
+      <div id="speed" class="speed">0 km/h</div>
+      <div class="boost-wrap"><div id="boost-fill" class="boost-fill"></div></div>
+    </div>
+    <div id="phase-banner" class="phase-banner">TREE COURSE · CYCLE 1</div>
+  </div>
+
+  <div id="attract" class="overlay">
+    <p class="kicker">A GLIDING TALE</p>
+    <h1 class="title">SKYWARD<span>VALE</span></h1>
+    <p class="tagline">Ride the winding golden path through the trees, then thread the rings through open sky.</p>
+    <button id="start-button" class="prompt" type="button">PRESS ENTER &nbsp;&middot;&nbsp; OR TAP TO GLIDE</button>
+    <p class="controls-hint">
+      STEER&nbsp;&nbsp;&larr;&nbsp;&rarr; / A D &nbsp;&middot;&nbsp; DIVE&nbsp;ACCELERATES&nbsp;&darr;&nbsp;&middot;&nbsp;CLIMB SLOWS&nbsp;&uarr; / W S<br />
+      BOOST&nbsp;&nbsp;SHIFT / SPACE &nbsp;&middot;&nbsp; TOUCH: DRAG TO FLY, DOUBLE-TAP TO BOOST &nbsp;&middot;&nbsp; P PAUSES<br />
+      Stay on the golden path — the closer you hug it, the more points. HP refills each phase; birds shove you off course.
+    </p>
+  </div>
+
+  <div id="gameover" class="overlay hidden">
+    <p class="kicker">THE FLIGHT ENDS</p>
+    <h2 class="result-title">DOWN IN THE MEADOW</h2>
+    <div class="result-stats">
+      <div><span id="final-score">0</span><label>SCORE</label></div>
+      <div><span id="final-distance">0 m</span><label>DISTANCE</label></div>
+      <div><span id="best-score">0</span><label>BEST</label></div>
+    </div>
+    <button id="retry-button" class="prompt" type="button">PRESS ENTER &nbsp;&middot;&nbsp; OR TAP TO FLY AGAIN</button>
+  </div>
+
+  <div id="paused" class="overlay hidden">
+    <h2 class="result-title">PAUSED</h2>
+    <p class="tagline">Press P or tap to keep gliding.</p>
+  </div>
+
+  <script src="game.js" defer></script>
+  <script src="renderer.js" defer></script>
+</body>
+</html>

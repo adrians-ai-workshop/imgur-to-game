@@ -50,6 +50,7 @@ To run a single game directly, open its page, e.g. `games/resistance-is-tidy/ind
 | Wunderglow (holiday light-tunnel runner, 50 acres to light up) | `games/wunderglow/` |
 | Break the Ice (voxel ice-smashing, waves + combo + BREAK THE ICE rage) | `games/break-the-ice/` |
 | Christmas Snow Globe (interactive 3D village) | `games/xmas-snow-globe/` |
+| Duskmere (3D pixel-art adventure, day/night cycle, shops, quests, a wyrm) | `games/duskmere/` |
 | Jade Dragon: Fortune Reels (five reels, 20 paylines, Dragon Pearl respins) | `games/jade-dragon/` |
 
 Jade Dragon: press Start Game, then use Space or Spin to play and stop the reels. Change the bet with the on-screen + and - buttons. Six pearls in one spin unlock free respins. Press M for sound or use the info button for the paytable. Play credits have no cash value.

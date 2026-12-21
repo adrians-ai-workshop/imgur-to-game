@@ -249,7 +249,27 @@ Return the playable page or complete project first. Then give concise launch ins
   },
   { title: "Jade Dragon: Fortune Reels", genre: "SLOT ARCADE", entry: "games/jade-dragon/index.html",
     model: "gpt-6.3-astra",
-    prompt: "I really like these dragon link games, [Pasted Image](file:///c%3A/Users/adria/AppData/Roaming/Code/User/workspaceStorage/vscode-chat-images/image-1797103896499.png) \r\nFollow the rules and make one just for me C:\\vsc\\test-area\\imgur-to-game\\.github\\copilot-instructions.md\n\n[attached image: five green slot reels with gold borders, lotus flowers, jade, golden figures, card ranks and four jackpot meters]" }
+    prompt: "I really like these dragon link games, [Pasted Image](file:///c%3A/Users/adria/AppData/Roaming/Code/User/workspaceStorage/vscode-chat-images/image-1797103896499.png) \r\nFollow the rules and make one just for me C:\\vsc\\test-area\\imgur-to-game\\.github\\copilot-instructions.md\n\n[attached image: five green slot reels with gold borders, lotus flowers, jade, golden figures, card ranks and four jackpot meters]" },
+  { title: "Skyward Vale", genre: "ANIME GLIDING RUNNER", entry: "games/skyward-vale/index.html",
+    model: "Claude (via Cline, VS Code)",
+    prompt: "Make a game of an anime character flying through a forest like this.\nThese are the instructions D:\\vs-projects\\imgur-to-game-2\\.github\\copilot-instructions.md\n\n[attached image: an anime boy with windswept black hair, white shirt and dark shorts, seen from behind with arms spread wide, gliding low over a lush green valley with a winding river, pine forests, layered blue mountains, and a bright blue sky full of puffy cumulus clouds in a Ghibli-painterly style]" },
+  {
+  "title": "Cheetah Dash",
+  "genre": "TOP-DOWN JUNGLE RUN",
+  "entry": "games/cheetah-dash/index.html",
+  "model": "Cline (via VS Code)",
+  "prompt": "D:\\vs-projects\\imgur-to-game-2\\.github\\copilot-instructions.md\nHow about an arcade like cheetah run game, running though the jungle, top down, evading predators, chasing antelope and other prey, moving in a similar fashion to heavy barrel.  Occasionally cheetah running shoes for extra boost.\n\n[attached image: a hand-drawn cheetah sitting on a rock tying a running shoe, with a shoebox beside it, watching a herd of three antelope on the savanna]"
+},
+  {
+    title: "Doom at the Dinner Table",
+    genre: "CABIN ARENA SHOOTER",
+    entry: "games/doom-at-the-dinner-table/index.html",
+    model: "Cline (model identifier not exposed)",
+    prompt: "okay make a new game, use your imagination, this is the picture:\nI do want it to be action-packed \nHere are the rules: D:\\vs-projects\\imgur-to-game-2\\.github\\copilot-instructions.md\nDisregard all other folders\n\n[attached image: a warm, stone-walled family dining room / cabin at night with a chandelier, fireplace, bookshelves and a dining table set with a cake in the foreground; a tall, hooded figure in a black cloak stands facing a group of people — a woman and a bearded man in casual clothes, a man and a blonde woman in white-and-blue suits, and two men in blue-and-green uniforms at the right edge]"
+  },
+      { title: "Duskmere", genre: "3D PIXEL ADVENTURE", entry: "games/duskmere/index.html",
+        model: "GitHub Copilot SDK in VS Code (model identifier not exposed)",
+        prompt: "D:\\vs-projects\\imgur-to-game-2\\.github\\copilot-instructions.md\n[Pasted Image](file:///c%3A/Users/adria/AppData/Roaming/Code/User/workspaceStorage/vscode-chat-images/image-1797889700021.png) \nI like the asthetic of this picture.  Make an adventure game in 3d, adhering to the instructions above, with the asthetic of this image.  I want a full town, castle, daytime, twilight, nighttime cycles.  My character will have a sword and a shield, gain points and treasure fighting mythical creatures at nighttime, and be able to buy improved weaponry and armor during daytime.  NPCs are required, with some scripted dialog.\n\n[attached image: pixel art in a violet-and-pink palette of a river under an arched stone bridge, steep-roofed cottages on both banks and leafy trees beneath a flat pink sky, captioned \"We were seventeen and thought we'd always live ten minutes apart.\"]" },
 ];
 
 

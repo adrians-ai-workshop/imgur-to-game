@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#17100a">
+<title>Doom at the Dinner Table — Cabin Arena Defense</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Doom at the Dinner Table game canvas"></canvas>
+
+<!-- In-game HUD overlay -->
+<div id="hud" class="hidden" aria-hidden="true">
+  <div class="hud-top">
+    <div class="hud-box" id="wave-box">
+      <span class="hud-label">WAVE</span>
+      <span class="hud-value" id="wave-num">1 / 10</span>
+      <span class="hud-sub" id="enemies-left">HOSTILES: 0</span>
+    </div>
+    <div class="hud-box center-box">
+      <span class="hud-label">SCORE</span>
+      <span class="hud-value" id="score">0</span>
+      <span class="hud-sub"><span id="combo">COMBO x1</span> &middot; BEST <span id="high">0</span></span>
+    </div>
+    <div class="hud-box right-box">
+      <span class="hud-label">DASH</span>
+      <div class="bar"><div id="dash-bar" class="bar-fill dash"></div></div>
+      <span class="hud-sub" id="dash-state">SPACE — READY</span>
+    </div>
+  </div>
+
+  <div id="boss-bar" class="hidden">
+    <div class="boss-name">👁 THE CLOAKED ONE — “DINNER IS CANCELLED.”</div>
+    <div class="bar boss"><div id="boss-fill" class="bar-fill boss-fill"></div></div>
+  </div>
+
+  <div id="banner" class="hidden"><div id="banner-title"></div><div id="banner-sub"></div></div>
+
+  <div id="hero-cards"></div>
+
+  <div id="energy-wrap">
+    <div class="hud-label">⚡ <span id="special-name">SPECIAL</span> <span class="hud-sub">[E]</span></div>
+    <div class="bar energy"><div id="energy-fill" class="bar-fill energy-fill"></div></div>
+  </div>
+
+  <div id="hint">WASD move &nbsp;·&nbsp; MOUSE aim &nbsp;·&nbsp; CLICK / HOLD fire &nbsp;·&nbsp; SPACE dash &nbsp;·&nbsp; E special &nbsp;·&nbsp; Q / 1–4 switch hero &nbsp;·&nbsp; P pause &nbsp;·&nbsp; M mute &nbsp;·&nbsp; F fullscreen</div>
+</div>
+
+<!-- Touch controls -->
+<div id="touch-ui" class="hidden">
+  <div id="stick-move"><div id="stick-move-knob"></div></div>
+  <div id="stick-aim"><div id="stick-aim-knob"></div></div>
+  <div class="touch-btns">
+    <button id="btn-dash" type="button">DASH</button>
+    <button id="btn-special" type="button">POWER</button>
+    <button id="btn-switch" type="button">HERO</button>
+  </div>
+</div>
+
+<!-- ATTRACT SCREEN -->
+<div id="attract" class="overlay">
+  <div class="attract-inner">
+    <p class="eyebrow">A COZY CABIN &middot; A CLOAKED INVADER &middot; ZERO MANNERS</p>
+    <h1>DOOM AT THE<br><span>DINNER TABLE</span></h1>
+    <p class="tagline">The family was halfway through cake when <b>The Cloaked One</b> walked in, dropped his hood, and declared dinner cancelled.
+      The suits were still by the door. <b>Grab one. Hold the table. Survive 10 waves.</b></p>
+    <div class="roster">
+      <div class="roster-card stretch"><b>1 · STRETCH</b><span>Elastic Lash beam</span></div>
+      <div class="roster-card flame"><b>2 · FLAME</b><span>Inferno cone burst</span></div>
+      <div class="roster-card shield"><b>3 · BULWARK</b><span>Aegis shield dome</span></div>
+      <div class="roster-card surge"><b>4 · SURGE</b><span>Overcharge blitz</span></div>
+    </div>
+    <button id="start-btn" type="button">🍽 &nbsp;START DINNER DEFENSE</button>
+    <p class="controls-line">WASD move · Mouse aim · Hold click to fire · SPACE dash · E special · Q switch hero<br>
+    Enemies breach through doors, windows &amp; the fireplace. Grab 🍰 cake to heal, ☕ coffee for energy. Boss on Wave 10.</p>
+    <p class="press">PRESS <b>ENTER</b> OR CLICK TO PLAY</p>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div id="pause" class="overlay hidden">
+  <div class="panel">
+    <h2>PAUSED</h2>
+    <p>The cake waits. The Cloaked One does not.</p>
+    <button id="resume-btn" type="button">RESUME</button>
+    <button id="restart-btn" type="button" class="ghost">RESTART DINNER</button>
+    <button id="quit-btn" type="button" class="ghost">BACK TO ATTRACT</button>
+  </div>
+</div>
+
+<!-- END -->
+<div id="end" class="overlay hidden">
+  <div class="panel">
+    <h2 id="end-title">GAME OVER</h2>
+    <p id="end-text"></p>
+    <p class="end-stats" id="end-stats"></p>
+    <button id="again-btn" type="button">PLAY AGAIN</button>
+    <button id="menu-btn" type="button" class="ghost">ATTRACT SCREEN</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
