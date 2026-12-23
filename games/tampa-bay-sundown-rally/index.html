@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Tampa Bay Sundown Rally</title>
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="load">
+<canvas id="view" aria-label="Tampa Bay Sundown Rally game view"></canvas>
+
+<div id="hud">
+  <div id="place"><b id="pos">8</b><span><i id="posx">TH</i><em>OF 8</em></span></div>
+  <div id="top"><b id="clock">0:00.00</b><span id="togo"></span></div><div id="split"></div>
+  <div id="area"><div id="shield"></div><div><em id="dir">NORTH</em><b id="an"></b><span id="as"></span></div></div>
+  <div id="gaps"><span id="gapA"></span><span id="gapB"></span></div>
+  <canvas id="map" width="600" height="660" aria-label="Circuit map"></canvas>
+  <div id="speed"><canvas id="tach" width="520" height="520"></canvas><b id="mph">0</b><i>MPH</i><u id="gear">N</u><em id="nlab">NITRO</em></div>
+  <div id="draft">SLIPSTREAM</div>
+  <div id="lights"><i></i><i></i><i></i></div>
+  <div id="count"></div>
+</div>
+<div id="toast" role="status"></div>
+
+<div id="attract">
+  <h1><small>TAMPA BAY</small><b>SUNDOWN</b><b class="r">RALLY</b></h1>
+  <p id="sub"><span>I-275</span><span>I-4</span><span>I-75</span> One lap. Eight cars. Beat the sunset home.</p>
+  <button id="start"><span>START RACE</span><kbd>ENTER</kbd></button>
+  <div id="pick">
+    <div><button id="cl" aria-label="Previous car">&#9664;</button><span><em>CAR <i id="mnum"></i></em><b id="mcar"></b></span><button id="cr" aria-label="Next car">&#9654;</button></div>
+    <div><button id="ll" aria-label="Easier">&#9664;</button><span><em>TRAFFIC LEVEL</em><b id="mlev"></b></span><button id="lr" aria-label="Harder">&#9654;</button></div>
+    <div><button id="gl" aria-label="Toggle graphics quality">&#9664;</button><span id="gsp"><em>GRAPHICS</em><b id="mgfx"></b></span><button id="gr" aria-label="Toggle graphics quality">&#9654;</button></div>
+    <div><span><em>LOCAL BEST</em><b id="mbest"></b></span></div>
+  </div>
+  <p id="keys"><kbd>W</kbd><kbd>S</kbd> gas / brake <kbd>A</kbd><kbd>D</kbd> steer <kbd>SPACE</kbd> nitro <kbd>C</kbd> camera <kbd>P</kbd> pause <kbd>R</kbd> restart <kbd>G</kbd> graphics</p>
+  <p id="osm">Map data &copy; OpenStreetMap contributors</p>
+</div>
+
+<div id="pause" class="panel"><h2>PAUSED</h2><button id="resume">RESUME</button><button id="restart">RESTART</button><button id="pgfx">GRAPHICS</button><button id="quit">TITLE SCREEN</button></div>
+
+<div id="results" class="panel">
+  <div id="rhead"><div><b id="rpos">1</b><i id="rposx">ST</i></div><div><em>YOUR LAP</em><b id="rtime"></b><span id="rbest"></span></div></div>
+  <p id="rline"></p>
+  <div id="rows"></div>
+  <div id="rst"><span>TOP SPEED <b id="rtop"></b></span><span>PASSES <b id="rpass"></b></span><span>CONTACTS <b id="rhit"></b></span></div>
+  <div id="rbt"><button id="again">RACE AGAIN</button><button id="menu">TITLE SCREEN</button></div>
+</div>
+
+<div id="tools"><button id="bp" aria-label="Pause" title="Pause (P)">&#10073;&#10073;</button><button id="bb" aria-label="Music" title="Music (B)">&#9835;</button><button id="bm" aria-label="Mute" title="Mute (M)">&#128266;</button><button id="bf" aria-label="Fullscreen" title="Fullscreen (F)">&#9974;</button></div>
+<div id="pad"><button data-t="l" aria-label="Steer left">&#9664;</button><button data-t="r" aria-label="Steer right">&#9654;</button><button data-t="b" aria-label="Brake">BRAKE</button><button data-t="n" aria-label="Nitro">NITRO</button><button data-t="g" aria-label="Gas">GAS</button></div>
+
+<div id="load"><h3>SUNDOWN RALLY</h3><div><i id="bar"></i></div><p id="lt">Loading</p></div>
+<div id="err" role="alert"><h2>Off the road</h2><p id="errmsg"></p></div>
+<noscript>This game needs JavaScript.</noscript>
+
+<script src="vendor/three.bundle.js"></script>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="car.js"></script>
+<script src="track.js"></script>
+<script src="signs.js"></script>
+<script src="world.js"></script>
+<script src="race.js"></script>
+<script src="landmarks.js"></script>
+<script src="audio.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

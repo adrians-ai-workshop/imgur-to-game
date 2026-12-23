@@ -51,6 +51,7 @@ To run a single game directly, open its page, e.g. `games/resistance-is-tidy/ind
 | Break the Ice (voxel ice-smashing, waves + combo + BREAK THE ICE rage) | `games/break-the-ice/` |
 | Christmas Snow Globe (interactive 3D village) | `games/xmas-snow-globe/` |
 | Duskmere (3D pixel-art adventure, day/night cycle, shops, quests, a wyrm) | `games/duskmere/` |
+| Tampa Bay Sundown Rally (3D race around the real I-275 / I-4 / I-75 loop) | `games/tampa-bay-sundown-rally/` |
 | Jade Dragon: Fortune Reels (five reels, 20 paylines, Dragon Pearl respins) | `games/jade-dragon/` |
 
 Jade Dragon: press Start Game, then use Space or Spin to play and stop the reels. Change the bet with the on-screen + and - buttons. Six pearls in one spin unlock free respins. Press M for sound or use the info button for the paytable. Play credits have no cash value.
@@ -83,6 +84,11 @@ dodges, E uses keys / gates / treasure, F drinks a crimson vial, Esc/P pauses, a
 controls appear on mobile. Each floor has a Warden Key, a sealed boss arena, a multi-phase warden, and
 an impossible treasure chest. Relics, gold, XP and levels carry between floors; the fifth floor ends
 with the Hollow King and the final hoard.
+
+Tampa Bay Sundown Rally (one lap of the real I-275 / I-4 / I-75 loop, starting in golden light at the Skyway tolls and
+finishing at night under the Skyway's LEDs): W/S or up/down gas and brake, A/D or left/right steer, Space nitro (draft to
+recharge it), C camera, P pause, R restart, B music, M mute, G High/Lite graphics, F fullscreen; gamepad and touch also work. Works from disk or a
+static server. See [route sources and approximations](games/tampa-bay-sundown-rally/README.md).
 
 The menu lists each game's original prompt and the model that made it in an "Origin" dropdown.
 
