@@ -21,10 +21,9 @@ TB.buildGround = () => {
     varying vec3 vWP; uniform sampler2D uNoise,uSdf; uniform vec4 uMap; uniform vec3 uLed; ${TB.SKY}
     vec2 gr(vec2 p,float e){ float a=texture2D(uNoise,p).r; return vec2(texture2D(uNoise,p+vec2(e,0.)).r-a,texture2D(uNoise,p+vec2(0.,e)).r-a)/e; }
     void main(){ vec3 V=cameraPosition-vWP; float D=length(V); V/=D; vec2 p=vWP.xz; float t=uTime;
-      float fa=1./(1.+D*.0035); vec2 g=gr(p*.0062+t*vec2(.0045,.0028),.006)*.017+gr(p*.021-t*vec2(.010,.006),.006)*.022*mix(.5,1.,fa)+gr(p*.083+t*vec2(.022,-.017),.008)*.012*fa; if(uLite<.5) g+=gr(p*.31+t*vec2(-.05,.04),.01)*.006*fa*fa;
+      float fa=1./(1.+D*.0035); vec2 g=gr(p*.0062+t*vec2(.0045,.0028),.006)*.017+gr(p*.021-t*vec2(.010,.006),.006)*.022*mix(.5,1.,fa)+gr(p*.083+t*vec2(.022,-.017),.008)*.012*fa;
       vec3 N=normalize(vec3(-g.x*2.1,1.,-g.y*2.1)); float nv=max(dot(N,V),.02); float F=.02+.98*pow(1.-nv,5.); F=min(F,.86);
       vec3 R=reflect(-V,N); R.y=abs(R.y)+.015; R=normalize(R); vec3 sky=skyCol(R);
-      if(uLite<.5){ vec4 c1=texture2D(uNoise,R.xz/(R.y+.10)*.055+uTime*.0004); sky=mix(sky,mix(uHor,uGlow,.35*uGlowAmt)*1.02,smoothstep(.5,.86,c1.r*.62+c1.g*.38)*.4); }
       float sd=(texture2D(uSdf,(p-uMap.xy)/uMap.zw).r*255.-128.)/127.*128.; float shoal=smoothstep(-95.,-4.,sd); float bar=texture2D(uNoise,p*.0021).g;
       vec3 deep=vec3(.010,.060,.085), mid=vec3(.020,.155,.150), sha=vec3(.115,.300,.235); vec3 body=mix(deep,mid,smoothstep(.35,.75,bar)*.6+shoal*.5); body=mix(body,sha,shoal*shoal*.8);
       float amb=dot(uMid*.6+uHor*.4,vec3(.33)); float sl=max(uSunDir.y,0.)*.10; body*=amb*1.45+uSunCol*sl;
@@ -32,7 +31,6 @@ TB.buildGround = () => {
       vec3 H=normalize(V+uSunDir); float sp=pow(max(dot(N,H),0.),mix(900.,260.,1.-fa)); c+=uSunCol*sp*mix(1.1,3.2,fa)*step(-.02,uSunDir.y);
       H=normalize(V+uMoonDir); c+=vec3(.55,.62,.8)*pow(max(dot(N,H),0.),420.)*2.2*uNight*step(0.,uMoonDir.y);
       float foam=smoothstep(-9.,-1.,sd+(texture2D(uNoise,p*.05+t*.006).r-.5)*13.)*smoothstep(.42,.75,texture2D(uNoise,p*.16-t*.01).a); c=mix(c,vec3(.8,.82,.8)*(amb*1.6),foam*.45);
-      if(uLite<.5){ float cap=smoothstep(.83,.93,texture2D(uNoise,p*.045+t*vec2(.012,.006)).a)*smoothstep(.5,.72,texture2D(uNoise,p*.009).b)*fa; c+=vec3(amb)*cap*.30; }
       gl_FragColor=vec4(aerial(c,vWP,cameraPosition),1.); }` });
   const w = new T.Mesh(new T.PlaneGeometry(GWm + 26000, GHm + 26000, 1, 1).rotateX(-Math.PI / 2), wm); w.position.set(cx, 0, cz); w.frustumCulled = false; TB.scene.add(w);
 };
@@ -134,7 +132,7 @@ TB.scatter = () => {
           if (k !== 'tuft' && corridor(s, side)) continue; tr.pos(s, side * d, 0, V); const sd = sdf(V.x, V.z); if (k === 'mang') { if (sd < -6 || sd > 30) continue; } else if (sd < 7) continue; if (reserved(V.x, V.z, 4) || !clear(V.x, V.z, k === 'tuft' ? 1.5 : 5) || k !== 'tuft' && k !== 'mang' && houses.some(h => (h[0] - V.x) ** 2 + (h[1] - V.z) ** 2 < (h[2] + 2) ** 2)) continue; const v = r() < .5 ? 0 : 1, g = .80 + r() * .35; push(k + v, V.x, k === 'mang' && sd < 6 ? .4 : tr.GND - .35, V.z, .78 + r() * .5, r() * 6.28, C.setRGB(g * (.92 + r() * .16), g, g * .92).getHex()); } } }
     // wide grass medians get scattered cabbage palms and pines, as on I-75
     for (let s = s0 + 10; s < s0 + L; s += 22) { const g = tr.gapAt(s), w = Math.abs(g) - 2 * tr.hw(s); if (w > 15 && tr.kind(s) === '0' && r() < .5 && tr.zone(s) !== 'hfb') { const q = (tr.limL(s) - g + tr.hw(s)) / 2; if (g < 0) continue; tr.pos(s, q + (r() - .5) * (w - 14), 0, V); if (sdf(V.x, V.z) < 8 || TB.EXnear(s)) continue; const k = r() < .6 ? 'sabal' : 'pine'; push(k + (r() < .5 ? 0 : 1), V.x, tr.y(s) - 1.0, V.z, .8 + r() * .4, r() * 6, 0xe8e8e0); } }
-    for (const k in put) { const a = put[k]; for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } /* shuffled, so Lite can thin evenly */ const parts = k[1] === ':' ? [[houseGeo(k.slice(2)), BM()]] : PL[k]; for (const [geo, mat] of parts) { const im = new T.InstancedMesh(geo, mat, a.length); a.forEach((q, i) => { M.compose(V.set(q[0], q[1], q[2]), Q.setFromAxisAngle(UPY, q[4]), new T.Vector3(q[3], q[3], q[3])); im.setMatrixAt(i, M); im.setColorAt(i, C.set(q[5])); }); im.castShadow = !k.startsWith('tuft') ; im.receiveShadow = k[1] === ':'; im.computeBoundingSphere(); if (k[1] !== ':') TB.thin.push([im, a.length, im.castShadow]); tr.addAt(im, s0 + L / 2, k.startsWith('tuft') ? 420 : 1900); } } }
+    for (const k in put) { const a = put[k]; for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } /* shuffled, so trimming thins evenly */ if (k[1] !== ':') a.length = Math.ceil(a.length * .55); const parts = k[1] === ':' ? [[houseGeo(k.slice(2)), BM()]] : PL[k]; for (const [geo, mat] of parts) { const im = new T.InstancedMesh(geo, mat, a.length); a.forEach((q, i) => { M.compose(V.set(q[0], q[1], q[2]), Q.setFromAxisAngle(UPY, q[4]), new T.Vector3(q[3], q[3], q[3])); im.setMatrixAt(i, M); im.setColorAt(i, C.set(q[5])); }); im.castShadow = k[1] === ':'; im.receiveShadow = k[1] === ':'; im.computeBoundingSphere(); tr.addAt(im, s0 + L / 2, k.startsWith('tuft') ? 420 : 1900); } } }
 };
 TB.EXnear = s => tr.ramps.some(e => { const d = tr.rel(s, e.s); return d > -20 && d < 340; });
 

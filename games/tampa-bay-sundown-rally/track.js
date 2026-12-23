@@ -57,7 +57,7 @@ const roadMat = TB.std({ color: 0xffffff, roughness: .82, metalness: 0, envMapIn
     vec3 c=mix(asp,con,conc);
     // wheel paths, oil line, transverse joints, longitudinal seams, repairs
     float inl=step(0.,x)*step(x,lN); float fx=fract(x); float wp=exp(-pow((abs(fx-.5)-.24)*8.,2.)); c*=1.-inl*wp*(.13+.17*n2.r); c*=1.-inl*exp(-pow((fx-.5)*9.,2.))*.10;
-    { float g1=texture2D(uNoise,vec2(d,s)*1.9).a, g2=texture2D(uNoise,vec2(d*1.3,s)*.83).a; float nr=exp(-length(vWP-cameraPosition)/26.); c*=1.+(g1*.75+g2*.55-.62)*.55*nr; }
+    { float g1=texture2D(uNoise,vec2(d,s)*1.9).a, nr=exp(-length(vWP-cameraPosition)/26.); c*=1.+(g1-.5)*.5*nr; }
     float jt=mix(0.,1.,conc); float js=mod(s,mix(12.2,18.3,race)); float fs=fwidth(s); c*=1.-jt*.55*smoothstep(.07+fs,.0,min(js,abs(js-mix(12.2,18.3,race))))*clamp(.14/fs,0.,1.);
     float patchy=step(.80,texture2D(uNoise,floor(vec2(x*1.,s/17.))*.137).a)*(1.-conc)*inl; c*=1.-patchy*.20;
     float rub=smoothstep(.60,.9,texture2D(uNoise,vec2(d*.16+3.3,s*.0045)).b)*inl; c*=1.-rub*.30*smoothstep(.30,.7,n2.g);
@@ -178,5 +178,5 @@ tr.buildRamps = scene => {
 };
 /* distance-based chunk culling: everything registered with a track position is hidden when far away */
 tr.reg = []; tr.addAt = (o, s, far = 2600) => { TB.scene.add(o); tr.reg.push({ o, s, far }); return o; };
-tr.cull = (s, back = 420) => { const q = TB.lite ? .62 : 1; for (let i = 0; i < tr.root.length; i++) { const d = rel(i * CH + CH / 2, s); tr.root[i].visible = d > -back - 200 && d < 3000 * q || Math.abs(d) < 900; } for (const e of ramps) { const d = rel(e.s, s); e.grp.visible = d > -500 && d < 1500; } for (const r of tr.reg) { const d = rel(r.s, s); r.o.visible = d > -back - (r.far > 2700 ? r.far : 0) && d < (r.far > 2300 ? r.far : r.far * q); } };
+tr.cull = (s, back = 420) => { const q = .62; for (let i = 0; i < tr.root.length; i++) { const d = rel(i * CH + CH / 2, s); tr.root[i].visible = d > -back - 200 && d < 3000 * q || Math.abs(d) < 900; } for (const e of ramps) { const d = rel(e.s, s); e.grp.visible = d > -500 && d < 1500; } for (const r of tr.reg) { const d = rel(r.s, s); r.o.visible = d > -back - (r.far > 2700 ? r.far : 0) && d < (r.far > 2300 ? r.far : r.far * q); } };
 })();

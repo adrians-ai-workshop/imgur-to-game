@@ -7,13 +7,13 @@ The sun sets as you drive. Open `index.html`; there is no build step and it runs
 ## Controls
 
 W/S or Up/Down gas and brake, A/D or Left/Right steer, Space nitro, C camera, P or Esc pause, R restart, B music, M mute,
-G graphics quality, F fullscreen. On the title screen, Left/Right picks a car and Up/Down the difficulty. Gamepads and touch are supported.
+F fullscreen. On the title screen, Left/Right picks a car and Up/Down the difficulty. Gamepads and touch are supported.
 
-## Graphics quality
+## Performance
 
-**High** is everything. **Lite** is for integrated GPUs: no bloom, reflections only on cars and metal, no clearcoat or headlight
-spotlight, simpler water, smaller shadow maps, fewer plants (without shadows) and a lower render resolution. The default is chosen from the detected
-GPU; press G (or use the title or pause menu) to switch at any time. The choice is saved.
+There is one graphics mode, built to hold 60 fps on integrated GPUs. There is no bloom, only nearby cars, glass and metal reflect
+the sky, scenery shadows are cached, cars use soft contact shadows, and distant rivals switch to simple four-draw-call models.
+Integrated GPUs start at about 1.2 megapixels, and the game lowers its resolution further if the frame rate drops.
 
 ## What is real
 

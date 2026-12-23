@@ -39,10 +39,10 @@ const plate = (() => { let t; return () => t || (t = TB.tex(256, 128, (c, w, h) 
   c.fillStyle = '#14532d'; c.font = '800 62px "Saira XC",sans-serif'; c.fillText('TPA', 58, 88); c.fillText('275', 200, 88); c.font = '800 20px "Saira XC",sans-serif'; c.fillText('SUNSHINE STATE', w / 2, 120); })); })();
 
 /* paint with livery masks evaluated in object space so stripes run cleanly across every panel */
-const paint = o => {
-  const m = new T.MeshPhysicalMaterial({ color: o.c0, metalness: .28, roughness: .36, clearcoat: 1, clearcoatRoughness: .045, envMapIntensity: 1.5 });
+const paint = (o, far) => {
+  const m = far ? new T.MeshLambertMaterial({ color: o.c0 }) : new T.MeshStandardMaterial({ color: o.c0, metalness: .28, roughness: .30, envMapIntensity: .95 });
   m.userData.u = { uC1: { value: new T.Color(o.c1) }, uC2: { value: new T.Color(o.c2 || o.c1) }, uPat: { value: o.pat } };
-  return TB.mat(m, 'paint', sh => {
+  return TB.mat(m, far ? 'paintL' : 'paint', sh => {
     sh.vertexShader = sh.vertexShader.replace('/*VP*/', 'varying vec3 vO;').replace('/*VM*/', 'vO=position;');
     sh.fragmentShader = sh.fragmentShader.replace('/*FP*/', 'varying vec3 vO; uniform vec3 uC1,uC2; uniform int uPat;')
       .replace('#include <color_fragment>', `
@@ -59,16 +59,17 @@ const paint = o => {
 };
 let shared;
 const mats = () => shared || (shared = {
-  glass: TB.mat(new T.MeshPhysicalMaterial({ color: 0x06090d, metalness: .1, roughness: .06, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 2.1 }), 'glass'),
+  glass: TB.mat(new T.MeshStandardMaterial({ color: 0x06090d, metalness: .1, roughness: .06, envMapIntensity: 1.3 }), 'glass'),
   blk: TB.std({ color: 0x0b0c0e, roughness: .55, metalness: .2, side: T.DoubleSide }), sat: TB.std({ color: 0x17191d, roughness: .35, metalness: .55, side: T.DoubleSide }),
   chrome: TB.std({ color: 0xc9ced6, roughness: .18, metalness: 1 }), wheel: TB.std({ vertexColors: true, roughness: .38, metalness: .55 }, 'vc'), tire: TB.std({ color: 0x101113, roughness: .92 }),
   plate: TB.std({ map: plate(), roughness: .5 }, 'map'), shadow: new T.MeshBasicMaterial({ transparent: true, depthWrite: false, color: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     map: TB.tex(128, 256, (c, w, h) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); const im = c.getImageData(0, 0, w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = Math.max(0, Math.abs(x / w - .5) * 2 - .52) / .48, dy = Math.max(0, Math.abs(y / h - .5) * 2 - .66) / .34, a = clamp(1 - Math.hypot(dx, dy), 0, 1); im.data[(y * w + x) * 4 + 3] = a * a * (3 - 2 * a) * 215; } c.putImageData(im, 0, 0); }) })
 });
 
+let Q = 1; const nq = n => Math.max(4, Math.round(n * Q)); // mesh detail, lowered for the distant models
 const wheelGeo = (R, wd, col, spokes) => {
   const rim = R * .735, parts = [], sil = col, dark = '#1b1d21', add = (g, c) => parts.push(G.col(g.index ? g.toNonIndexed() : g, c));
-  const lathe = (pts, n = 40) => new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), n).rotateZ(-Math.PI / 2); // axis -> +x is outboard
+  const lathe = (pts, n = 40) => new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), nq(n)).rotateZ(-Math.PI / 2); // axis -> +x is outboard
   const h = wd / 2; const tire = lathe([[rim, -h * .9], [R * .93, -h], [R * .99, -h * .82], [R, -h * .5], [R, h * .5], [R * .99, h * .82], [R * .93, h], [rim, h * .9]]);
   add(lathe([[rim * .98, -h], [rim * .93, -h * .5], [rim * .93, h * .55], [rim * .97, h * .9], [rim * 1.02, h * .98], [rim * 1.0, h * .84]]), sil);
   for (let i = 0; i < spokes; i++) for (const o of [-.10, .10]) { const a = i / spokes * Math.PI * 2, s = new T.BoxGeometry(.03, rim * .80, .030); s.translate(0, rim * .54, 0); s.rotateX(o * .9); s.rotateZ(.10); s.translate(h * .60, 0, 0); s.rotateX(a + o * .4); add(s, sil); }
@@ -76,7 +77,7 @@ const wheelGeo = (R, wd, col, spokes) => {
   return { rim: G.merge(parts), tire };
 };
 
-TB.buildCar = spec => {
+const buildFull = spec => {
   const S = SHAPES[spec.shape], M = mats(), L2 = S.L / 2, w = crv(S.w), hood = crv(S.hood), sh = crv(S.sh), g = new T.Group(), body = new T.Group(); g.add(body);
   const sill = z => .155 + .05 * TB.sstep(L2 - .75, L2, z) + .02 * TB.sstep(-L2 + .4, -L2, z), Ra = S.R + .062, cy = S.R;
   const arch = z => { let y = 0; for (const a of [S.fa, S.ra]) { const d = Math.abs(z - a); if (d < Ra) y = Math.max(y, cy + Math.sqrt(Ra * Ra - d * d)); } return y; };
@@ -92,7 +93,7 @@ TB.buildCar = spec => {
     if (off) { const [x2, y2] = cat(prof(z), Math.min(1, v + .01)), [x1, y1] = cat(prof(z), Math.max(0, v - .01)), nx = y2 - y1, ny = x1 - x2, l = Math.hypot(nx, ny) || 1; x += nx / l * off; y += ny / l * off; }
     return [x * side, y, plan(x, z)]; };
   // stations: dense in the wheel arches
-  const zs = []; for (let i = 0; i <= 46; i++) zs.push(-L2 + S.L * i / 46); for (const a of [S.fa, S.ra]) for (let i = 0; i <= 22; i++) zs.push(a - Math.cos(i / 22 * Math.PI) * Ra * .9995); [-L2 + .012, -L2 + .035, L2 - .012, L2 - .035].forEach(z => zs.push(z)); zs.sort((a, b) => a - b);
+  const zs = []; const n0 = nq(46), n1 = nq(22), n2 = nq(27); for (let i = 0; i <= n0; i++) zs.push(-L2 + S.L * i / n0); for (const a of [S.fa, S.ra]) for (let i = 0; i <= n1; i++) zs.push(a - Math.cos(i / n1 * Math.PI) * Ra * .9995); [-L2 + .012, -L2 + .035, L2 - .012, L2 - .035].forEach(z => zs.push(z)); zs.sort((a, b) => a - b);
   const grid = (us, vs, fn, own) => { // winding is chosen so faces point away from the car (or from the part's own centroid)
     const p = [], id = [], nu = us.length, nv = vs.length; for (const a of us) for (const b of vs) p.push(...fn(a, b));
     let mx = 0, my = 0, mz = 0; const np = p.length / 3; for (let i = 0; i < p.length; i += 3) { mx += p[i] / np; my += p[i + 1] / np; mz += p[i + 2] / np; } const cx = own ? mx : 0, cyy = own ? my : .4, cz = own ? mz : mz * .55; let sum = 0;
@@ -101,9 +102,9 @@ TB.buildCar = spec => {
   const lin = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => lerp(a, b, i / n));
   const round = (z, fn) => { const e = Math.min(z + L2, L2 - z), k = e < .05 ? 1 - .028 * (1 - e / .05) ** 2 : 1; const p = fn; p[0] *= k; p[1] = lerp(.5, p[1], k); return p; };
   // one shell across both sides so the centreline is smooth
-  const vs = lin(0, 1, 27), full = vs.map(v => [v, 1]).concat(vs.slice(0, -1).reverse().map(v => [v, -1]));
+  const vs = lin(0, 1, n2), full = vs.map(v => [v, 1]).concat(vs.slice(0, -1).reverse().map(v => [v, -1]));
   const shell = grid(zs, full, (z, [v, s]) => round(z, surf(z, v, s)));
-  const cap = (z, rear) => grid(vs.filter((_, i) => i % 2 === 0 || i === 27), lin(-1, 1, 12), (v, s) => { const p = round(z, surf(z, v, 1)), x = p[0] * s, yy = p[1] - (v > .55 ? 0 : 0); return [x, yy, plan(x, z) + (rear ? 1 : -1) * .003 * (1 - Math.abs(v * 2 - 1))]; });
+  const cap = (z, rear) => grid(vs.filter((_, i) => i % 2 === 0 || i === n2), lin(-1, 1, nq(12)), (v, s) => { const p = round(z, surf(z, v, 1)), x = p[0] * s, yy = p[1] - (v > .55 ? 0 : 0); return [x, yy, plan(x, z) + (rear ? 1 : -1) * .003 * (1 - Math.abs(v * 2 - 1))]; });
   const paints = [shell, cap(-L2, false), cap(L2, true)], blk = [], sat = [], glass = [], chrome = [], tail = [], head = [], amber = [];
   const at = (x, y, z) => plan(x, z);
   const patch = (z0, z1, v0, v1, off, s, nz = 8, nv = 6) => grid(lin(z0, z1, nz), lin(v0, v1, nv), (z, v) => surf(z, v, s, off));
@@ -113,7 +114,7 @@ TB.buildCar = spec => {
   const gh = (u, v, s, off = 0) => { const z = rz(u), base = Math.min(hood(z), sh(z)) - .03, h = ry(u), top = base + (Rf.h - base) * h, tb = lerp(Rf.wb * .93, Rf.wb, Math.sin(Math.min(1, u * 1.6) * 1.57)) * (u > .7 ? 1 - .20 * ((u - .7) / .3) ** 2 : 1), wr = lerp(tb, Rf.wr * (u > .6 ? 1 - .12 * (u - .6) : 1), Math.min(1, h * 1.02));
     let x, y; const k = .50; if (v < k) { const t = v / k; x = lerp(tb, wr, t ** 1.12); y = lerp(base, top - .055 * h, t); } else { const t = (v - k) / (1 - k); x = wr * Math.cos(t * 1.5708) ** .72; y = top - .055 * h * (1 - Math.sin(t * 1.5708) ** 1.3); if (t > .999) x = 0; }
     return [(x + off) * s, y + off * (v > k ? 1 : .25), z + (v > k ? 1 : v / k) * (u < .33 ? -.0 : 0) + .10 * (x / Rf.wb) ** 2 * (u < .4 ? 1 : 0)]; };
-  const us = lin(0, 1, 50), gv = lin(0, 1, 20), gfull = gv.map(v => [v, 1]).concat(gv.slice(0, -1).reverse().map(v => [v, -1])); paints.push(grid(us, gfull, (u, [v, s]) => gh(u, v, s)));
+  const us = lin(0, 1, nq(50)), gv = lin(0, 1, nq(20)), gfull = gv.map(v => [v, 1]).concat(gv.slice(0, -1).reverse().map(v => [v, -1])); paints.push(grid(us, gfull, (u, [v, s]) => gh(u, v, s)));
   const gp = (u0, u1, v0, v1, sl0 = 0, sl1 = 0) => { for (const s of [1, -1]) glass.push(grid(lin(0, 1, 14), lin(v0, v1, 8), (a, v) => { const q = (v - v0) / (v1 - v0); return gh(lerp(lerp(u0, u0 + sl0, q), lerp(u1, u1 + sl1, q), a), v, s, .006); })); };
   gp(Rf.rw[0], Rf.rw[1], .535, 1); gp(Rf.bw[0], Rf.bw[1], .56, 1); gp(Rf.sw[0] - .07, Rf.sw[0] + (Rf.sw[1] - Rf.sw[0]) * .60, .10, .455, .13, 0); gp(Rf.sw[0] + (Rf.sw[1] - Rf.sw[0]) * .625, Rf.sw[1] + .05, .10, .455, 0, -.10);
   /* rear fascia, the view the player lives with */
@@ -154,16 +155,16 @@ TB.buildCar = spec => {
     else for (const s of [-1, 1]) sat.push(G.box(.02, .13, .30, s * wg.w, wg.y - .02, wg.z)); tail.push(G.box(.34, .016, .012, 0, wg.roof ? wg.y - .045 : yd + .012, wg.roof ? wg.z + .11 : L2 - .02)); }
   /* underbody + wheel tubs */
   blk.push(G.box(w(0) * 1.66, .03, S.L - .5, 0, .17, 0)); for (const a of [S.fa, S.ra]) for (const s of [-1, 1]) blk.push(new T.CylinderGeometry(Ra - .004, Ra - .004, .25, 26, 1, true, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(0).translate(s * (w(a) - .165), cy, a), G.box(.02, .46, Ra * 2, s * (w(a) - .33), .40, a));
-  const add = (list, mat, cast) => { if (!list.length) return null; const m = new T.Mesh(G.merge(list.map(q => { q = q.index ? q.toNonIndexed() : q; q.deleteAttribute('uv'); return q; })), mat); m.castShadow = !!cast; m.receiveShadow = false; body.add(m); return m; };
+  const add = (list, mat) => { if (!list.length) return null; const m = new T.Mesh(G.merge(list.map(q => { q = q.index ? q.toNonIndexed() : q; q.deleteAttribute('uv'); return q; })), mat); m.receiveShadow = false; body.add(m); return m; };
   const pm = paint(spec), tm = TB.std({ color: 0x2a0305, emissive: 0xff1210, emissiveIntensity: .5, roughness: .3 }), hm = TB.std({ color: 0xdfe6ee, emissive: 0xfff2d8, emissiveIntensity: .6, roughness: .15, metalness: .3 });
-  add(paints, pm, true); add(glass, M.glass); add(blk, M.blk); add(sat, M.sat, true); add(chrome, M.chrome); add(tail, tm); add(head, hm); add(amber, TB._amb || (TB._amb = TB.std({ color: 0x3a1a02, emissive: 0xff8a1a, emissiveIntensity: .5 })));
+  add(paints, pm); add(glass, M.glass); add(blk, M.blk); add(sat, M.sat); add(chrome, M.chrome); add(tail, tm); add(head, hm); add(amber, TB._amb || (TB._amb = TB.std({ color: 0x3a1a02, emissive: 0xff8a1a, emissiveIntensity: .5 })));
   /* race number on doors and roof */
   const nt = TB.tex(128, 128, (c, W, H) => { c.fillStyle = '#fbf7ee'; c.beginPath(); c.arc(64, 64, 61, 0, 7); c.fill(); c.fillStyle = '#101318'; c.font = 'italic 900 78px "Barlow C",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(spec.num, 61, 69); }), nm = TB.std({ map: nt, transparent: true, roughness: .35, polygonOffset: true, polygonOffsetFactor: -2 }, 'map');
   for (const s of [-1, 1]) { const z0 = lerp(S.fa, S.ra, .47), q = grid(lin(-.23, .23, 6), lin(.16, .60, 6), (dz, v) => surf(z0 + dz, v, s, .006)), uv = []; for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) uv.push(s > 0 ? 1 - i / 6 : i / 6, j / 6); q.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); body.add(new T.Mesh(q, nm)); }
   { const q = new T.PlaneGeometry(.52, .52).rotateX(-Math.PI / 2); q.rotateY(Math.PI * 0); body.add(Object.assign(new T.Mesh(q, nm), {})); body.children[body.children.length - 1].position.set(0, Rf.h + .004, rz(.47)); }
   /* wheels */
   const wheels = [], wgF = wheelGeo(S.R, .27, spec.rim || '#d6dae0', spec.shape === 'muscle' ? 5 : spec.shape === 'rally' ? 7 : 6);
-  for (const [a, f] of [[S.fa, 1], [S.ra, 0]]) for (const s of [-1, 1]) { const st = new T.Group(), sp = new T.Group(), rim = new T.Mesh(wgF.rim, M.wheel), ti = new T.Mesh(wgF.tire, M.tire); sp.add(rim, ti); ti.castShadow = true; st.add(sp); if (s < 0) st.rotation.y = Math.PI; st.position.set(s * (w(a) - .135), S.R, a); st.userData = { front: f, side: s, spin: sp }; g.add(st); wheels.push(st);
+  for (const [a, f] of [[S.fa, 1], [S.ra, 0]]) for (const s of [-1, 1]) { const st = new T.Group(), sp = new T.Group(), rim = new T.Mesh(wgF.rim, M.wheel), ti = new T.Mesh(wgF.tire, M.tire); sp.add(rim, ti); st.add(sp); if (s < 0) st.rotation.y = Math.PI; st.position.set(s * (w(a) - .135), S.R, a); st.userData = { front: f, side: s, spin: sp }; g.add(st); wheels.push(st);
     const cal = new T.Mesh(new T.BoxGeometry(.06, .16, .09), TB._cal || (TB._cal = TB.std({ color: 0xd9a514, roughness: .4 }))); cal.position.set(.03, S.R * .40, .06); st.add(cal); }
   /* contact shadow, boost flames, headlight spill */
   const shd = new T.Mesh(new T.PlaneGeometry(2.9, S.L + 1.0).rotateX(-Math.PI / 2), M.shadow); shd.position.y = .025; shd.renderOrder = 1; g.add(shd);
@@ -172,6 +173,13 @@ TB.buildCar = spec => {
   return { group: g, body, wheels, spec, S, flames: fl, beam, tail: tm, head: hm, paint: pm, half: L2, exY,
     setLights(brake, night) { tm.emissiveIntensity = brake ? 7.5 : lerp(.35, 2.6, night); hm.emissiveIntensity = lerp(.5, 7, night); } };
 };
+/* Distant model: the same shape at a third of the detail, merged into four draw calls instead of about twenty */
+TB.buildCar = spec => {
+  const c = buildFull(spec), near = [...c.body.children.filter(o => o !== c.flames), ...c.wheels]; Q = .34; const L = buildFull(spec); Q = 1; L.group.updateMatrixWorld(true);
+  const set = { paint: [], rest: [], tail: [], head: [] }; L.group.traverse(o => { const m = o.material; if (!o.isMesh || m.isShaderMaterial || m.isMeshBasicMaterial || m.map) return; let g = o.geometry.clone(); g = (g.index ? g.toNonIndexed() : g).applyMatrix4(o.matrixWorld); g.deleteAttribute('uv'); const k = m === L.paint ? 'paint' : m === L.tail ? 'tail' : m === L.head ? 'head' : 'rest'; if (k === 'rest' && !g.attributes.color) G.col(g, m.color); if (k !== 'rest') g.deleteAttribute('color'); set[k].push(g); });
+  const far = [[set.paint, paint(spec, true)], [set.rest, TB.vc], [set.tail, c.tail], [set.head, c.head]].map(([a, m]) => { const o = new T.Mesh(G.merge(a), m); o.visible = false; c.body.add(o); return o; });
+  let isFar = false;
+  c.setFar = v => { if (v === isFar) return; isFar = v; near.forEach(o => { o.visible = !v; }); far.forEach(o => { o.visible = v; }); }; return c; };
 TB.CARS = [
   { name: 'SKYWAY GT', driver: 'YOU', shape: 'gt', num: '27', c0: '#ff5a12', c1: '#fbf4e4', c2: '#10151d', pat: 0, rim: '#e8e2d2' },
   { name: 'GASPARILLA 350', driver: 'J. GASPAR', shape: 'muscle', num: '13', c0: '#0b0c10', c1: '#c9a03a', c2: '#c9a03a', pat: 0, rim: '#c9a03a' },

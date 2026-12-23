@@ -87,7 +87,7 @@ with the Hollow King and the final hoard.
 
 Tampa Bay Sundown Rally (one lap of the real I-275 / I-4 / I-75 loop, starting in golden light at the Skyway tolls and
 finishing at night under the Skyway's LEDs): W/S or up/down gas and brake, A/D or left/right steer, Space nitro (draft to
-recharge it), C camera, P pause, R restart, B music, M mute, G High/Lite graphics, F fullscreen; gamepad and touch also work. Works from disk or a
+recharge it), C camera, P pause, R restart, B music, M mute, F fullscreen; gamepad and touch also work. Works from disk or a
 static server. See [route sources and approximations](games/tampa-bay-sundown-rally/README.md).
 
 The menu lists each game's original prompt and the model that made it in an "Origin" dropdown.
