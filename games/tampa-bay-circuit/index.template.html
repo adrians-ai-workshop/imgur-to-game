@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tampa Bay Circuit — I-75 · I-275 · I-4</title>
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<div id="app"></div>
+<div id="hud" style="display:none">
+  <div class="hud-top-left">
+    <div class="big"><span id="pos">1st</span><span class="dim"> / 8</span></div>
+    <div id="clock">0:00.0</div>
+    <div id="district">SUNSHINE SKYWAY</div>
+  </div>
+  <canvas id="minimap" width="150" height="150"></canvas>
+  <div class="hud-bottom-right">
+    <div id="draft">◀ DRAFTING — NITRO CHARGING ▶</div>
+    <div id="scrape">⚠ BARRIER SCRAPE</div>
+    <div id="contact">💥 CAR CONTACT</div>
+    <div class="speed"><span id="mph">0</span><span class="unit">MPH</span><span class="gear">GEAR <b id="gear">N</b></span></div>
+    <div class="nitro"><span>NITRO</span><div class="bar"><div id="nitroFill"></div></div></div>
+  </div>
+</div>
+<div id="countdown" style="display:none">3</div>
+<div id="title">
+  <h1>TAMPA BAY<br>CIRCUIT</h1>
+  <p class="sub">I-75 · I-275 · I-4 — SKYWAY TO MALFUNCTION JUNCTION AND BACK</p>
+  <p id="trackLen"></p>
+  <button id="startBtn">▶ START RACE</button>
+  <div class="legend">
+    <b>ENTER</b> start · <b>W / ↑</b> throttle · <b>S / ↓</b> brake · <b>A D / ← →</b> steer<br>
+    <b>SPACE</b> nitro · <b>C</b> camera · <b>P</b> pause · <b>R</b> restart · <b>B</b> music · <b>M</b> mute · <b>F</b> fullscreen<br>
+    Draft behind a rival to charge nitro, then pull out and boost. One lap, eight drivers.
+  </div>
+</div>
+<div id="pause" style="display:none"><h2>PAUSED</h2><p>Press P or the pause button to resume.</p></div>
+<div id="results" style="display:none">
+  <h2>🏁 FINISH</h2>
+  <div id="resPos">1st / 8</div>
+  <p>Your time <b id="resTime"></b> · Best <b id="resBest"></b></p>
+  <div id="resOrder"></div>
+  <button id="againBtn">↻ RACE AGAIN</button>
+  <button id="replayBtn">↻ REPLAY (RESTART)</button>
+</div>
+<div class="sysbar">
+  <button id="camBtn">📷 CAM</button><button id="pauseBtn">⏸ PAUSE</button>
+  <button id="musicBtn">🎵 <span id="musicState">ON</span></button>
+  <button id="muteBtn">🔊 <span id="muteState">SOUND</span></button>
+  <button id="fsBtn">⛶ FULL</button>
+</div>
+<div id="touch">
+  <button id="t_left">◀</button><button id="t_right">▶</button>
+  <button id="t_boost">N₂O</button><button id="t_brake">BRK</button><button id="t_gas">GAS</button>
+</div>
+<div id="error" style="display:none"></div>
+<script type="module" src="src/main.js"></script>
+</body></html>

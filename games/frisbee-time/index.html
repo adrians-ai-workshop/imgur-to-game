@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101d2b">
+  <title>Frisbee Time — 3D Dog Catch</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="engine.js" defer></script>
+  <script src="renderer.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main id="game" class="game-shell" data-mode="attract">
+    <canvas id="scene" aria-label="A 3D park where you play as a dog catching frisbees"></canvas>
+    <div class="scene-wash" aria-hidden="true"></div>
+
+    <header class="hud" id="hud" aria-label="Game status">
+      <div class="hud-brand"><span class="brand-dot"></span> FRISBEE <b>TIME</b></div>
+      <div class="hud-stats">
+        <div class="stat"><span>CATCHES</span><strong id="hud-catches">0 / 5</strong></div>
+        <div class="stat"><span>THROW</span><strong id="hud-throw">01</strong></div>
+        <div class="stat"><span>SCORE</span><strong id="hud-score">0000</strong></div>
+        <div class="stat time-stat"><span>TIME</span><strong id="hud-time">60</strong></div>
+      </div>
+      <div class="hud-actions">
+        <button id="pause-button" class="icon-button" type="button" aria-label="Pause game" title="Pause (P)">Ⅱ</button>
+        <button id="mute-button" class="icon-button" type="button" aria-label="Mute sound" title="Mute (M)">♪</button>
+        <button id="fullscreen-button" class="icon-button" type="button" aria-label="Enter fullscreen" title="Fullscreen (F)">⛶</button>
+      </div>
+    </header>
+
+    <section id="attract-screen" class="screen attract-screen" aria-labelledby="game-title">
+      <div class="attract-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> GOOD DOG / GREAT CATCH</p>
+        <h1 id="game-title">FRISBEE<br><em>TIME</em><span class="title-dot">.</span></h1>
+        <p class="attract-description">You’re the dog. The frisbee is the mission.<br>Read the arc, find the ring, and bring it home.</p>
+        <div class="difficulty-label">CHOOSE YOUR FETCH LEVEL</div>
+        <div class="difficulty-picker" role="group" aria-label="Difficulty">
+          <button class="difficulty-button selected" type="button" data-difficulty="easy" aria-pressed="true"><b>EASY</b><small>Slow &amp; forgiving</small></button>
+          <button class="difficulty-button" type="button" data-difficulty="medium" aria-pressed="false"><b>MEDIUM</b><small>Higher arcs</small></button>
+          <button class="difficulty-button" type="button" data-difficulty="hard" aria-pressed="false"><b>HARD</b><small>Fast &amp; precise</small></button>
+        </div>
+        <button id="start-button" class="primary-button" type="button"><span>START FETCH</span><span aria-hidden="true">→</span></button>
+        <p class="start-hint">PRESS <kbd>ENTER</kbd> TO PLAY <span>·</span> 1 / 2 / 3 TO CHANGE LEVEL</p>
+      </div>
+      <div class="attract-note" aria-hidden="true"><span class="live-dot"></span> LIVE 3D PARK <span class="note-separator">/</span> NO FETCH WITHOUT YOU</div>
+    </section>
+
+    <section id="play-screen" class="screen play-screen" aria-label="Gameplay controls" hidden>
+      <div id="game-message" class="game-message" role="status" aria-live="polite"></div>
+      <div class="control-legend"><span><kbd>WASD</kbd> MOVE</span><span><kbd>SPACE</kbd> JUMP / CATCH</span><span><kbd>P</kbd> PAUSE</span></div>
+      <div class="level-chip" id="level-chip">EASY MODE</div>
+    </section>
+
+    <section id="pause-screen" class="screen modal-screen" aria-labelledby="pause-title" hidden>
+      <div class="modal-card">
+        <p class="eyebrow">TAKE A BREATHER</p>
+        <h2 id="pause-title">PAUSED<span>.</span></h2>
+        <p>The frisbee can wait. Your dog is very good at waiting.</p>
+        <button id="resume-button" class="primary-button" type="button"><span>KEEP FETCHING</span><span>→</span></button>
+        <button id="restart-button" class="secondary-button" type="button">RESTART RUN</button>
+        <button id="quit-button" class="text-button" type="button">Back to attract screen</button>
+      </div>
+    </section>
+
+    <section id="results-screen" class="screen modal-screen" aria-labelledby="results-title" hidden>
+      <div class="modal-card results-card">
+        <p class="eyebrow" id="results-kicker">RUN COMPLETE</p>
+        <h2 id="results-title">GOOD DOG<span>.</span></h2>
+        <p id="results-copy">That was a beautiful catch.</p>
+        <div class="result-stats"><div><span>CATCHES</span><b id="result-catches">0</b></div><div><span>SCORE</span><b id="result-score">0</b></div><div><span>BEST COMBO</span><b id="result-combo">0</b></div></div>
+        <button id="play-again-button" class="primary-button" type="button"><span>PLAY AGAIN</span><span>↻</span></button>
+        <button id="change-button" class="secondary-button" type="button">CHANGE DIFFICULTY</button>
+      </div>
+    </section>
+
+    <div id="touch-controls" class="touch-controls" aria-label="Touch controls" hidden>
+      <div id="joystick" class="joystick" role="group" aria-label="Move dog"><div id="joystick-knob" class="joystick-knob"></div></div>
+      <button id="jump-button" class="jump-button" type="button" aria-label="Jump and catch">JUMP</button>
+    </div>
+    <div id="error-message" class="error-message" role="alert" hidden></div>
+  </main>
+</body>
+</html>
