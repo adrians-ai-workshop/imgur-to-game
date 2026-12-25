@@ -1,4 +1,7 @@
 window.ARCADE_GAMES = [
+  { title: "Midnight Flight", genre: "SANTA TRACKER", entry: "games/midnight-flight/index.html",
+    model: "gpt-6.3-astra",
+    prompt: "in a new folder.  Create a xmas santa clause visualizer based off of NORAD santa tracker data.  This is Christmas eve 2026, if accessed on a day other than christmas eve or christmas day, use the relative time from the nearest past christmas eve/day.  \nD:\\vs-projects\\imgur-to-game-2\\.github\\copilot-instructions.md follow the instructions\nMake santa look real, make the reindeer have magic, and of course Ruldolph's red nose.  " },
   { title: "Frisbee Time", genre: "3D DOG FETCH", entry: "games/frisbee-time/index.html" },
   // Register each game here with its real, workspace-relative entry page.
   // { title: "Game title", genre: "GENRE", entry: "games/game-slug/index.html" },

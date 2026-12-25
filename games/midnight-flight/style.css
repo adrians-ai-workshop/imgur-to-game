@@ -1,0 +1,103 @@
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  height: 100dvh;
+  color: #fff9eb;
+  background: radial-gradient(ellipse at center, #154768, #02132a 65%, #010918);
+  font: 16px system-ui, sans-serif;
+  --gold: #ffdc96;
+  --pad: clamp(16px, 4vw, 72px);
+  overflow: hidden;
+}
+main, canvas, #scene { position: fixed; inset: 0; width: 100%; height: 100% }
+#scene {
+  height: clamp(106%, 66.67vw, 125%);
+  top: 44%;
+  transform: translateY(-42%);
+  animation: soar 9s ease-in-out infinite alternate;
+  transition: opacity .5s;
+}
+img { width: 100%; height: 100% }
+#glow {
+  position: absolute;
+  left: 92.5%; top: 34.5%;
+  width: 12%; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(#fffbd8, #ff493c88 10%, #ff101044 30%, transparent 68%);
+  mix-blend-mode: screen;
+  animation: pulse 1.5s ease-in-out infinite alternate;
+}
+@keyframes pulse { from { opacity: .25 } }
+@keyframes soar { to { transform: translateY(-41%) scale(1.025) } }
+.map #scene { opacity: .08 }
+main:not([hidden]) {
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: max(4vh, env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right))
+    max(3vh, env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left));
+  background: linear-gradient(#000d23aa, transparent 28%, transparent 61%, #010b1cef 98%);
+  text-shadow: 0 2px 10px #00132e;
+}
+small, button, a {
+  font: bold clamp(10px, 1vw, 14px) system-ui, sans-serif;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--gold);
+}
+#intro header { width: fit-content; text-align: center }
+h1 {
+  margin: .07em 0; font: normal min(7.8vw, 11vh) Georgia, serif;
+  line-height: 1; letter-spacing: -.055em;
+}
+i { color: var(--gold) }
+footer { text-align: center }
+button {
+  border-radius: 40px; padding: 12px 20px; cursor: pointer;
+  border: 1px solid #ffdc9699; background: #021127bf; color: white;
+  letter-spacing: .09em; transition: filter .2s;
+}
+button:hover, button:focus-visible { filter: brightness(1.4); border-color: white }
+#start {
+  background: linear-gradient(#cb3034, #920b21); border: 1px solid var(--gold);
+  box-shadow: inset 0 0 0 4px #880f2044, 0 5px 25px #000a;
+  padding: 1.1em 2.6em; font-size: clamp(14px, 1.2vw, 20px);
+}
+#intro footer small { display: block; margin: 2vh 0; font-size: clamp(9px, .85vw, 13px) }
+#tracker { background: linear-gradient(#000b1eec, transparent 24%, transparent 54%, #010b1c 89%) }
+#tracker header, #controls { display: flex; align-items: center; justify-content: space-between; gap: 2vw }
+#zoom { display: none }
+.map #zoom {
+  display: grid; align-self: flex-end; text-align: center;
+  background: #021127cc; border-radius: 24px; color: var(--gold);
+  font-size: 13px; line-height: 2;
+}
+#zoom button { width: 44px; height: 44px; padding: 0; font-size: 22px }
+#zoom button:disabled { opacity: .45; cursor: default }
+time, strong { display: block; font: normal clamp(18px, 2vw, 34px) Georgia, serif; margin-top: 4px }
+time { font-variant-numeric: tabular-nums }
+section { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; align-items: start }
+#controls { margin: 2.5vh auto 1vh; max-width: 1100px }
+input { flex: 1; min-width: 0; accent-color: var(--gold); cursor: pointer }
+a { font-size: 10px; text-decoration: none; color: #bbcfe3 }
+a:hover { text-decoration: underline }
+@media (max-aspect-ratio: 1/1) {
+  #scene { height: 82vw; top: 46%; mask-image: linear-gradient(transparent, black 19%, black 80%, transparent) }
+  #intro header { margin: 8vh auto 0 }
+  h1 { font-size: 12vw }
+  #intro footer { margin-bottom: 7vh }
+  section { grid-template-columns: 1fr 1fr; gap: 12px }
+  section div:last-child { grid-column: 1 / -1 }
+  section div:last-child strong { display: inline; margin-left: 10px }
+  button { padding: 11px 12px }
+  small { letter-spacing: .09em }
+}
+@media (max-height: 540px) {
+  main:not([hidden]) { padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom)) }
+  #tracker { background: linear-gradient(#000b1edd, transparent 26%, transparent 49%, #010b1c 90%) }
+  button, #start { padding: 8px 14px }
+  strong, time { font-size: 15px }
+  #controls { margin: 5px auto 0 }
+  #intro footer { margin-bottom: 0 }
+  #intro header { margin-top: 0 }
+  h1 { font-size: min(10vw, 10vh) }
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene, #glow { animation: none }
+}

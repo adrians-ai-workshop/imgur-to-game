@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Midnight Flight | Santa Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="santa.js"></script>
+  <script defer src="flight.js"></script>
+</head>
+<body>
+  <div id="scene"><img src="flight.webp" alt="Santa in a gilded sleigh drawn by flying reindeer over a snowy village"><div id="glow"></div></div>
+  <canvas aria-hidden="true"></canvas>
+  <main id="intro">
+    <header>
+      <small>&#10022; &nbsp; Santa Tracker &nbsp; &#10022;</small>
+      <h1>Midnight <i>Flight</i></h1>
+    </header>
+    <footer>
+      <button id="start">Track Santa &nbsp; &#10148;</button>
+      <small>Flight data &middot; NORAD Tracks Santa 2026</small>
+    </footer>
+  </main>
+  <main id="tracker" hidden>
+    <header>
+      <div>
+        <small id="mode"></small>
+        <time id="date"></time>
+      </div>
+      <button id="view">Globe view</button>
+    </header>
+    <div id="zoom" role="group" aria-label="Globe zoom">
+      <button id="closer" aria-label="Zoom in">+</button>
+      <output id="level">1&times;</output>
+      <button id="farther" aria-label="Zoom out" disabled>&minus;</button>
+    </div>
+    <footer>
+      <section>
+        <div><small id="from"></small><strong id="previous"></strong></div>
+        <div><small id="to"></small><strong id="next"></strong></div>
+        <div><small>Gifts delivered</small><strong id="gifts"></strong></div>
+      </section>
+      <div id="controls">
+        <button id="play">Pause</button>
+        <input type="range" aria-label="Flight time" id="seek" min="0" step="1">
+        <button id="sync">Sync clock</button>
+      </div>
+      <a href="https://www.noradsanta.org/" target="_blank" rel="noopener">NORAD Tracks Santa &middot; 2026 route</a>
+    </footer>
+  </main>
+</body>
+</html>
